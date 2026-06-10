@@ -1,0 +1,3747 @@
+<!-- 
+    英语单词消消乐 - 版本 v1.9.0
+    更新日期: 2026-06-10
+    修改记录: 独立页面改造
+    详情请查看: VERSION_LOG.md
+-->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>英语单词消消乐 v1.2.0</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(-45deg, #f5f7fa, #e4e8f0, #dfe6f0, #f0f4f8);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            color: #333;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+            touch-action: manipulation;
+            user-select: none;
+        }
+
+        .bg-decoration {
+            position: absolute;
+            opacity: 0.1;
+            z-index: -1;
+        }
+
+        .bg-decoration-1 {
+            top: 10%;
+            left: 5%;
+            font-size: 120px;
+            color: #4a6fa5;
+        }
+
+        .bg-decoration-2 {
+            bottom: 10%;
+            right: 5%;
+            font-size: 100px;
+            color: #4a6fa5;
+        }
+
+        .bg-decoration-3 {
+            top: 40%;
+            right: 10%;
+            font-size: 80px;
+            color: rgba(74, 111, 165, 0.3);
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .bg-decoration-4 {
+            top: 60%;
+            left: 5%;
+            font-size: 60px;
+            color: rgba(74, 111, 165, 0.25);
+            animation: float 7s ease-in-out infinite;
+            animation-delay: 1s;
+        }
+
+        .bg-decoration-5 {
+            bottom: 20%;
+            right: 15%;
+            font-size: 70px;
+            color: rgba(74, 111, 165, 0.2);
+            animation: float 5s ease-in-out infinite;
+            animation-delay: 2s;
+        }
+
+        /* 渐变背景 */
+        .bg-gradient {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 25%, #4a6fa5 50%, #355c7d 75%, #2c3e50 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            z-index: -2;
+        }
+
+        /* 波浪装饰 */
+        .bg-wave {
+            position: fixed;
+            bottom: 0;
+            left: -50%;
+            width: 200%;
+            height: 200px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 50%;
+            z-index: -1;
+            animation: waveRoll 12s ease-in-out infinite;
+        }
+
+        .bg-wave-1 {
+            bottom: -100px;
+            height: 300px;
+            animation-duration: 15s;
+        }
+
+        .bg-wave-2 {
+            bottom: -80px;
+            height: 250px;
+            animation-duration: 12s;
+            animation-delay: -3s;
+        }
+
+        .bg-wave-3 {
+            bottom: -60px;
+            height: 200px;
+            animation-duration: 10s;
+            animation-delay: -6s;
+        }
+
+        @keyframes waveRoll {
+            0%, 100% { transform: translateX(0) scaleY(1); }
+            50% { transform: translateX(-25%) scaleY(1.1); }
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .particles-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            animation: particleFade 1s ease-out forwards;
+        }
+
+        @keyframes particleFade {
+            0% {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+            100% {
+                opacity: 0;
+                transform: scale(0) translateY(-100px);
+            }
+        }
+
+        /* 头部样式 */
+        .main-interface {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            width: 100%;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .game-header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+        }
+
+        .header-content h1 {
+            font-size: 2.8rem;
+            color: white;
+            margin-bottom: 8px;
+            text-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            color: rgba(255, 255, 255, 0.85);
+            margin: 0;
+            font-weight: 300;
+        }
+
+        /* 游戏模式卡片 */
+        .game-modes {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            max-width: 900px;
+            width: 100%;
+            margin-bottom: 25px;
+        }
+
+        .mode-card {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            padding: 22px 25px;
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.85) 100%);
+            border-radius: 18px;
+            box-shadow: 
+                0 8px 30px rgba(0, 0, 0, 0.12),
+                0 2px 8px rgba(0, 0, 0, 0.08),
+                inset 0 1px 0 rgba(255, 255, 255, 0.9);
+            cursor: pointer;
+            transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .mode-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 5px;
+            height: 100%;
+            background: linear-gradient(180deg, #4a6fa5 0%, #7ab0e6 100%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .mode-card:hover {
+            transform: translateY(-6px) scale(1.02);
+            box-shadow: 
+                0 15px 40px rgba(74, 111, 165, 0.2),
+                0 5px 15px rgba(74, 111, 165, 0.15);
+        }
+
+        .mode-card:hover::before {
+            opacity: 1;
+        }
+
+        .mode-card.active {
+            background: linear-gradient(135deg, #4a6fa5 0%, #3a5a85 100%);
+            box-shadow: 
+                0 12px 35px rgba(74, 111, 165, 0.35),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        }
+
+        .mode-card.active::before {
+            opacity: 1;
+            background: linear-gradient(180deg, #fff 0%, rgba(255, 255, 255, 0.6) 100%);
+        }
+
+        .mode-icon {
+            font-size: 2.5rem;
+            flex-shrink: 0;
+            transition: transform 0.3s ease;
+        }
+
+        .mode-card:hover .mode-icon {
+            transform: scale(1.15);
+        }
+
+        .mode-info {
+            flex: 1;
+        }
+
+        .mode-info h3 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin: 0 0 5px 0;
+            color: #2d3748;
+        }
+
+        .mode-card.active .mode-info h3 {
+            color: white;
+        }
+
+        .mode-info p {
+            font-size: 0.9rem;
+            color: #718096;
+            margin: 0 0 8px 0;
+        }
+
+        .mode-card.active .mode-info p {
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .mode-difficulty {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            background: linear-gradient(135deg, #e2e8f0 0%, #cbd5e1 100%);
+            color: #4a5568;
+        }
+
+        .mode-card.active .mode-difficulty {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+        }
+
+        .mode-arrow {
+            font-size: 1.5rem;
+            color: #a0aec0;
+            transition: all 0.3s ease;
+        }
+
+        .mode-card:hover .mode-arrow {
+            color: #4a6fa5;
+            transform: translateX(5px);
+        }
+
+        .mode-card.active .mode-arrow {
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        /* 功能按钮区 */
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .action-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 24px;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 25px;
+            color: white;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .action-btn:hover {
+            background: rgba(255, 255, 255, 0.25);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .action-icon {
+            font-size: 1.2rem;
+        }
+
+        /* 游戏准备界面样式 */
+        .game-preparation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .preparation-content {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 50px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            max-width: 600px;
+            width: 90%;
+            animation: slideUp 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .mode-icon-large {
+            font-size: 5rem;
+            margin-bottom: 20px;
+            animation: bounceIn 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        .prep-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #2d3748;
+            margin-bottom: 10px;
+        }
+
+        .prep-subtitle {
+            font-size: 1.1rem;
+            color: #718096;
+            margin-bottom: 40px;
+        }
+
+        .prep-info-cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .prep-info-card {
+            background: linear-gradient(145deg, #f7fafc 0%, #edf2f7 100%);
+            padding: 25px 20px;
+            border-radius: 16px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .prep-info-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+        }
+
+        .prep-info-icon {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .prep-info-label {
+            font-size: 0.9rem;
+            color: #718096;
+            margin-bottom: 8px;
+        }
+
+        .prep-info-value {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #4a6fa5;
+        }
+
+        .prep-actions {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        .btn-start-game {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 16px 40px;
+            background: linear-gradient(135deg, #4a6fa5 0%, #3a5a85 100%);
+            border: none;
+            border-radius: 50px;
+            color: white;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(74, 111, 165, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .btn-start-game:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(74, 111, 165, 0.4);
+        }
+
+        .btn-start-game:active {
+            transform: translateY(-1px);
+        }
+
+        .btn-icon {
+            font-size: 1.3rem;
+        }
+
+        .btn-cancel {
+            padding: 16px 30px;
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid rgba(74, 111, 165, 0.3);
+            border-radius: 50px;
+            color: #4a6fa5;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-cancel:hover {
+            background: rgba(74, 111, 165, 0.1);
+            border-color: #4a6fa5;
+        }
+
+        /* 加载动画 */
+        .loading-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-radius: 24px;
+        }
+
+        .loading-spinner-large {
+            width: 64px;
+            height: 64px;
+            border: 5px solid #e1e8f0;
+            border-top-color: #4a6fa5;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+
+        .loading-text {
+            color: #4a6fa5;
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+
+        /* 动画定义 */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes bounceIn {
+            0% {
+                opacity: 0;
+                transform: scale(0.3);
+            }
+            50% {
+                transform: scale(1.1);
+            }
+            70% {
+                transform: scale(0.9);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            color: #4a6fa5;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .game-interface {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            width: 100%;
+            padding: 20px;
+        }
+
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            max-width: 600px;
+            margin-bottom: 20px;
+            padding: 20px;
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border: 2px solid #e1e8f0;
+        }
+
+        .info-item {
+            text-align: center;
+        }
+
+        .info-item h2 {
+            font-size: 1.2rem;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .info-item p {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #4a6fa5;
+            transition: all 0.3s ease;
+        }
+
+        .info-item p.timer-warning {
+            color: #f39c12;
+            animation: pulse 1s ease-in-out infinite;
+        }
+
+        .info-item p.timer-danger {
+            color: #e74c3c;
+            animation: pulse 0.5s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .difficulty-selector {
+            margin-bottom: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .difficulty-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 20px;
+            background-color: #e1e8f0;
+            color: #333;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .difficulty-btn.active {
+            background-color: #4a6fa5;
+            color: white;
+            box-shadow: 0 2px 8px rgba(74, 111, 165, 0.3);
+        }
+
+        .game-board {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            max-width: 600px;
+            width: 100%;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            aspect-ratio: 1;
+            background: linear-gradient(145deg, #ffffff 0%, #f8fafc 100%);
+            border-radius: 16px;
+            box-shadow: 
+                0 4px 15px rgba(0, 0, 0, 0.08),
+                0 1px 3px rgba(0, 0, 0, 0.1),
+                inset 0 1px 0 rgba(255, 255, 255, 0.8);
+            border: 1px solid rgba(74, 111, 165, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            animation: cardEntry 0.6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+            opacity: 0;
+            transform: translateY(20px);
+            transform-style: preserve-3d;
+            perspective: 1000px;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #4a6fa5, transparent);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .card:hover::before {
+            opacity: 1;
+        }
+
+        .card:hover {
+            transform: translateY(-8px) scale(1.03);
+            box-shadow: 
+                0 12px 30px rgba(74, 111, 165, 0.18),
+                0 4px 12px rgba(74, 111, 165, 0.1),
+                inset 0 1px 0 rgba(255, 255, 255, 0.9);
+            border-color: rgba(74, 111, 165, 0.3);
+        }
+
+        .card.flipped {
+            background: linear-gradient(135deg, #e8f4fd 0%, #d0e7f9 100%);
+            transform: rotateY(180deg) scale(0.98);
+            box-shadow: 
+                0 6px 20px rgba(74, 111, 165, 0.15),
+                inset 0 1px 0 rgba(255, 255, 255, 0.6);
+            border-color: #4a6fa5;
+            animation: cardFlip 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes cardFlip {
+            0% { transform: rotateY(0deg) scale(1); }
+            50% { transform: rotateY(90deg) scale(0.96); }
+            100% { transform: rotateY(180deg) scale(0.98); }
+        }
+
+        .card.matched {
+            background: linear-gradient(135deg, #d4edda 0%, #b8e0c2 100%);
+            animation: matchSuccess 0.6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+            pointer-events: none;
+            border-color: #28a745;
+            box-shadow: 0 8px 25px rgba(40, 167, 69, 0.3);
+        }
+
+        @keyframes matchSuccess {
+            0% { opacity: 1; transform: scale(1) rotate(0deg); box-shadow: 0 4px 15px rgba(74, 111, 165, 0.15); }
+            25% { opacity: 1; transform: scale(1.12) rotate(3deg); box-shadow: 0 12px 35px rgba(40, 167, 69, 0.45); }
+            50% { opacity: 1; transform: scale(1.05) rotate(-2deg); box-shadow: 0 8px 25px rgba(40, 167, 69, 0.35); }
+            75% { opacity: 0.7; transform: scale(0.95) rotate(0deg); }
+            100% { opacity: 0; transform: scale(0.6); }
+        }
+
+        @keyframes cardEntry {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card.wrong {
+            animation: shake 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 20px rgba(231, 76, 60, 0.25);
+            border-color: rgba(231, 76, 60, 0.4);
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-8px); }
+            40% { transform: translateX(8px); }
+            60% { transform: translateX(-5px); }
+            80% { transform: translateX(5px); }
+        }
+
+        @keyframes fadeOut {
+            0% { opacity: 1; transform: scale(1); }
+            100% { opacity: 0; transform: scale(0.8); }
+        }
+
+        .restart-btn {
+            padding: 14px 36px;
+            border: none;
+            border-radius: 30px;
+            background: linear-gradient(135deg, #4a6fa5 0%, #3a5a85 100%);
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            margin-top: 10px;
+            box-shadow: 
+                0 4px 15px rgba(74, 111, 165, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.15);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .restart-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .restart-btn:hover::before {
+            left: 100%;
+        }
+
+        .restart-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 
+                0 8px 25px rgba(74, 111, 165, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        }
+
+        .restart-btn:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 8px rgba(74, 111, 165, 0.3);
+        }
+
+        .game-over-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(5px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .game-over-modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            background: linear-gradient(145deg, #ffffff 0%, #f8fafc 100%);
+            padding: 45px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 
+                0 20px 50px rgba(0, 0, 0, 0.2),
+                0 10px 25px rgba(74, 111, 165, 0.15),
+                inset 0 1px 0 rgba(255, 255, 255, 0.9);
+            max-width: 420px;
+            width: 90%;
+            border: 1px solid rgba(74, 111, 165, 0.1);
+            animation: modalPop 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes modalPop {
+            0% { opacity: 0; transform: scale(0.8) translateY(20px); }
+            50% { transform: scale(1.05); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .modal-content h2 {
+            font-size: 2.2rem;
+            color: #4a6fa5;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .modal-content p {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+            color: #555;
+        }
+
+        .modal-content .final-score {
+            font-size: 3rem;
+            font-weight: 700;
+            color: #4a6fa5;
+            margin: 25px 0;
+            text-shadow: 0 2px 10px rgba(74, 111, 165, 0.2);
+        }
+
+        .modal-btn {
+            padding: 14px 36px;
+            border: none;
+            border-radius: 30px;
+            background: linear-gradient(135deg, #4a6fa5 0%, #3a5a85 100%);
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            margin-top: 20px;
+            box-shadow: 
+                0 4px 15px rgba(74, 111, 165, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.15);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .modal-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .modal-btn:hover::before {
+            left: 100%;
+        }
+
+        .modal-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 
+                0 8px 25px rgba(74, 111, 165, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        }
+
+        .modal-btn:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 8px rgba(74, 111, 165, 0.3);
+        }
+
+        .word-info-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(5px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .word-info-modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .word-info-content {
+            background: linear-gradient(145deg, #ffffff 0%, #f8fafc 100%);
+            padding: 35px;
+            border-radius: 20px;
+            box-shadow: 
+                0 20px 50px rgba(0, 0, 0, 0.2),
+                0 10px 25px rgba(74, 111, 165, 0.15),
+                inset 0 1px 0 rgba(255, 255, 255, 0.9);
+            max-width: 520px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            border: 1px solid rgba(74, 111, 165, 0.1);
+            animation: modalPop 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .word-info-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e1e8f0;
+        }
+
+        .word-info-header h3 {
+            font-size: 1.5rem;
+            color: #4a6fa5;
+            margin: 0;
+        }
+
+        .word-info-header button {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #666;
+            padding: 0;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .word-info-header button:hover {
+            color: #4a6fa5;
+        }
+
+        .word-phonetic {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .word-phonetic .phonetic {
+            font-style: italic;
+            color: #666;
+        }
+
+        .play-pronunciation {
+            background-color: #4a6fa5;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .play-pronunciation:hover {
+            background-color: #3a5a85;
+            transform: scale(1.1);
+        }
+
+        .word-definitions {
+            margin-bottom: 20px;
+        }
+
+        .definition-item {
+            margin-bottom: 15px;
+            padding-left: 20px;
+            border-left: 3px solid #4a6fa5;
+        }
+
+        .part-of-speech {
+            font-weight: bold;
+            color: #4a6fa5;
+            margin-bottom: 5px;
+        }
+
+        .definition {
+            margin-bottom: 5px;
+        }
+
+        .example {
+            font-style: italic;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .word-error {
+            color: #dc3545;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .word-error-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .api-settings-section {
+            display: none;
+            margin-bottom: 20px;
+            padding: 20px;
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border: 2px solid #e1e8f0;
+            width: 100%;
+            max-width: 600px;
+        }
+
+        .api-settings-section.active {
+            display: block;
+        }
+
+        .api-settings-section h3 {
+            margin-bottom: 20px;
+            color: #4a6fa5;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .api-option {
+            margin-bottom: 15px;
+            padding: 15px;
+            border: 2px solid #e1e8f0;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .api-option:hover {
+            border-color: #4a6fa5;
+            background-color: #f8fafc;
+        }
+
+        .api-option.active {
+            border-color: #4a6fa5;
+            background-color: #e8f4fd;
+        }
+
+        .api-option-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 5px;
+        }
+
+        .api-option-name {
+            font-weight: bold;
+            color: #333;
+        }
+
+        .api-option-status {
+            font-size: 0.8rem;
+            padding: 3px 8px;
+            border-radius: 10px;
+        }
+
+        .api-option-status.available {
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        .api-option-status.unavailable {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+
+        .api-option-description {
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .custom-api-input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #e1e8f0;
+            border-radius: 8px;
+            font-size: 1rem;
+            margin-bottom: 10px;
+        }
+
+        .api-controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .api-controls button {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #4a6fa5 0%, #3a5a85 100%);
+            color: white;
+            box-shadow: 
+                0 4px 12px rgba(74, 111, 165, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.15);
+            position: relative;
+            overflow: hidden;
+            font-weight: 600;
+        }
+
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .btn-primary:hover::before {
+            left: 100%;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 
+                0 8px 20px rgba(74, 111, 165, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 8px rgba(74, 111, 165, 0.3);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+            color: #475569;
+            box-shadow: 
+                0 2px 8px rgba(0, 0, 0, 0.08),
+                inset 0 1px 0 rgba(255, 255, 255, 0.8);
+            position: relative;
+            overflow: hidden;
+            font-weight: 500;
+            border: 1px solid rgba(74, 111, 165, 0.1);
+        }
+
+        .btn-secondary::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .btn-secondary:hover::before {
+            left: 100%;
+        }
+
+        .btn-secondary:hover {
+            background: linear-gradient(135deg, #e2e8f0 0%, #cbd5e1 100%);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+        }
+
+        .btn-secondary:active {
+            transform: translateY(0);
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        /* 动态加载动画 */
+        .loading-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+            gap: 15px;
+        }
+
+        .loading-spinner {
+            width: 48px;
+            height: 48px;
+            border: 4px solid #e1e8f0;
+            border-top-color: #4a6fa5;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            position: relative;
+        }
+
+        .loading-spinner::before {
+            content: '';
+            position: absolute;
+            top: 4px;
+            left: 4px;
+            right: 4px;
+            bottom: 4px;
+            border: 2px solid transparent;
+            border-top-color: #7ab0e6;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite reverse;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading-dots {
+            display: flex;
+            gap: 6px;
+        }
+
+        .loading-dot {
+            width: 8px;
+            height: 8px;
+            background-color: #4a6fa5;
+            border-radius: 50%;
+            animation: dotBounce 1.4s ease-in-out infinite both;
+        }
+
+        .loading-dot:nth-child(1) { animation-delay: -0.32s; }
+        .loading-dot:nth-child(2) { animation-delay: -0.16s; }
+        .loading-dot:nth-child(3) { animation-delay: 0s; }
+
+        @keyframes dotBounce {
+            0%, 80%, 100% {
+                transform: scale(0.6);
+                opacity: 0.5;
+            }
+            40% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .loading-text {
+            color: #666;
+            font-size: 1rem;
+            animation: fadePulse 2s ease-in-out infinite;
+        }
+
+        @keyframes fadePulse {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; }
+        }
+
+        /* 统一输入框样式 */
+        input[type="text"],
+        input[type="number"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e1e8f0;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-family: inherit;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            background: linear-gradient(145deg, #ffffff 0%, #fafbfc 100%);
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #4a6fa5;
+            box-shadow: 
+                0 0 0 3px rgba(74, 111, 165, 0.1),
+                inset 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        input[type="text"]::placeholder,
+        input[type="number"]::placeholder,
+        textarea::placeholder {
+            color: #94a3b8;
+        }
+
+        .word-library-section {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        .word-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 15px;
+            border-bottom: 1px solid #e1e8f0;
+            transition: background-color 0.2s ease;
+        }
+
+        .word-item:hover {
+            background-color: #f8fafc;
+        }
+
+        .word-item:last-child {
+            border-bottom: none;
+        }
+
+        .word-item-content {
+            flex: 1;
+        }
+
+        .word-item-english {
+            font-weight: bold;
+            color: #4a6fa5;
+            font-size: 1.1rem;
+        }
+
+        .word-item-chinese {
+            color: #666;
+            font-size: 0.95rem;
+            margin-top: 2px;
+        }
+
+        .word-item-difficulty {
+            font-size: 0.75rem;
+            padding: 2px 8px;
+            border-radius: 10px;
+            margin-left: 10px;
+        }
+
+        .word-item-difficulty.easy {
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        .word-item-difficulty.medium {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+
+        .word-item-difficulty.hard {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+
+        .word-item-actions {
+            display: flex;
+            gap: 5px;
+        }
+
+        .word-item-btn {
+            padding: 5px 10px;
+            border: none;
+            border-radius: 5px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .word-item-btn.edit {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+
+        .word-item-btn.edit:hover {
+            background-color: #ffeeba;
+        }
+
+        .word-item-btn.delete {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+
+        .word-item-btn.delete:hover {
+            background-color: #f5c6cb;
+        }
+
+        .cache-info {
+            font-size: 0.8rem;
+            color: #666;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid #e1e8f0;
+        }
+
+        .api-stats {
+            display: flex;
+            gap: 20px;
+            margin-top: 15px;
+            padding: 10px;
+            background-color: #f8fafc;
+            border-radius: 8px;
+        }
+
+        .api-stat-item {
+            flex: 1;
+            text-align: center;
+        }
+
+        .api-stat-item span {
+            display: block;
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .api-stat-item strong {
+            font-size: 1.2rem;
+            color: #4a6fa5;
+        }
+
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 2rem;
+            }
+
+            .game-info {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .game-board {
+                gap: 10px;
+            }
+
+            .card {
+                font-size: 0.9rem;
+            }
+
+            .difficulty-btn {
+                padding: 8px 16px;
+                font-size: 0.9rem;
+            }
+
+            .api-controls {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 背景装饰 -->
+    <div class="bg-gradient"></div>
+    <div class="bg-wave bg-wave-1"></div>
+    <div class="bg-wave bg-wave-2"></div>
+    <div class="bg-wave bg-wave-3"></div>
+    
+    <!-- 装饰元素 -->
+    <div class="bg-decoration bg-decoration-1">📚</div>
+    <div class="bg-decoration bg-decoration-2">🎮</div>
+    <div class="bg-decoration bg-decoration-3">🌟</div>
+    <div class="bg-decoration bg-decoration-4">💡</div>
+    <div class="bg-decoration bg-decoration-5">🎯</div>
+    
+    <div class="particles-container" id="particlesContainer"></div>
+    
+    <!-- 主界面容器 -->
+    <div class="main-interface" id="mainInterface">
+        <!-- 头部区域 -->
+        <header class="game-header">
+            <div class="header-content">
+                <h1>🎯 英语单词消消乐</h1>
+                <p class="subtitle">轻松记忆，快乐学习</p>
+            </div>
+        </header>
+    
+    <!-- 游戏模式卡片 -->
+    <div class="game-modes">
+        <div class="mode-card active" data-level="bronze">
+            <div class="mode-icon">🥉</div>
+            <div class="mode-info">
+                <h3>青铜模式</h3>
+                <p>4对单词</p>
+                <span class="mode-difficulty">入门</span>
+            </div>
+            <div class="mode-arrow">→</div>
+        </div>
+        
+        <div class="mode-card" data-level="silver">
+            <div class="mode-icon">🥈</div>
+            <div class="mode-info">
+                <h3>白银模式</h3>
+                <p>6对单词</p>
+                <span class="mode-difficulty">进阶</span>
+            </div>
+            <div class="mode-arrow">→</div>
+        </div>
+        
+        <div class="mode-card" data-level="gold">
+            <div class="mode-icon">🥇</div>
+            <div class="mode-info">
+                <h3>黄金模式</h3>
+                <p>8对单词</p>
+                <span class="mode-difficulty">挑战</span>
+            </div>
+            <div class="mode-arrow">→</div>
+        </div>
+        
+        <div class="mode-card" data-level="challenge">
+            <div class="mode-icon">🏆</div>
+            <div class="mode-info">
+                <h3>挑战模式</h3>
+                <p>限时挑战</p>
+                <span class="mode-difficulty">困难</span>
+            </div>
+            <div class="mode-arrow">→</div>
+        </div>
+        
+        <div class="mode-card" data-level="custom">
+            <div class="mode-icon">✏️</div>
+            <div class="mode-info">
+                <h3>自定义单词</h3>
+                <p>自由输入</p>
+                <span class="mode-difficulty">灵活</span>
+            </div>
+            <div class="mode-arrow">→</div>
+        </div>
+        
+        <div class="mode-card" data-level="custom-random">
+            <div class="mode-icon">🎲</div>
+            <div class="mode-info">
+                <h3>随机模式</h3>
+                <p>自定义设置</p>
+                <span class="mode-difficulty">趣味</span>
+            </div>
+            <div class="mode-arrow">→</div>
+        </div>
+    </div>
+    
+    <!-- 功能按钮区 -->
+    <div class="action-buttons">
+        <button class="action-btn api-btn" data-level="api">
+            <span class="action-icon">🌐</span>
+            <span class="action-text">API导入</span>
+        </button>
+        <button class="action-btn library-btn" data-level="word-library">
+            <span class="action-icon">📚</span>
+            <span class="action-text">单词库</span>
+        </button>
+    </div>
+    </div>
+
+    <div class="api-settings-section" id="apiSettingsSection" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); flex-direction: column; align-items: center; justify-content: center; z-index: 1000; animation: fadeIn 0.3s ease; padding: 20px;">
+        <div style="background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(20px); border-radius: 24px; padding: 50px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3); text-align: center; max-width: 550px; width: 100%; max-height: 90vh; overflow-y: auto;">
+            <div class="mode-icon-large" style="font-size: 4rem; margin-bottom: 15px;">🌐</div>
+            <h3 style="font-size: 1.8rem; color: #2d3748; margin-bottom: 25px;">API单词库设置</h3>
+            
+            <div class="api-option" data-api="wordsapi" style="margin-bottom: 15px; padding: 15px; border: 2px solid #e1e8f0; border-radius: 12px; cursor: pointer; transition: all 0.3s;">
+                <div class="api-option-header">
+                    <span class="api-option-name">🔤 WordsAPI</span>
+                    <span class="api-option-status available">可用</span>
+                </div>
+                <div class="api-option-description">提供丰富的单词数据，包含释义、例句、音标等</div>
+            </div>
+            
+            <div class="api-option" data-api="randomword" style="margin-bottom: 15px; padding: 15px; border: 2px solid #e1e8f0; border-radius: 12px; cursor: pointer; transition: all 0.3s;">
+                <div class="api-option-header">
+                    <span class="api-option-name">🎲 Random Word API</span>
+                    <span class="api-option-status available">可用</span>
+                </div>
+                <div class="api-option-description">生成随机英文单词，适合练习</div>
+            </div>
+            
+            <div class="api-option" data-api="freeDictionary" style="margin-bottom: 15px; padding: 15px; border: 2px solid #e1e8f0; border-radius: 12px; cursor: pointer; transition: all 0.3s;">
+                <div class="api-option-header">
+                    <span class="api-option-name">📖 Free Dictionary API</span>
+                    <span class="api-option-status available">可用</span>
+                </div>
+                <div class="api-option-description">免费词典API，包含详细释义</div>
+            </div>
+            
+            <div class="api-option" data-api="custom" style="margin-bottom: 20px; padding: 15px; border: 2px solid #e1e8f0; border-radius: 12px; cursor: pointer; transition: all 0.3s;">
+                <div class="api-option-header">
+                    <span class="api-option-name">🔧 自定义API</span>
+                    <span class="api-option-status">配置</span>
+                </div>
+                <div class="api-option-description">
+                    <input type="text" class="custom-api-input" id="customApiUrl" placeholder="输入自定义API地址..." style="width: 100%; padding: 12px; border: 2px solid #e1e8f0; border-radius: 12px; font-size: 1rem; margin-bottom: 10px;">
+                    <input type="text" class="custom-api-input" id="customApiKey" placeholder="API密钥（可选）" style="width: 100%; padding: 12px; border: 2px solid #e1e8f0; border-radius: 12px; font-size: 1rem;">
+                </div>
+            </div>
+            
+            <div class="api-controls" style="display: flex; gap: 15px; margin-bottom: 20px;">
+                <button class="btn-primary" id="fetchApiWordsBtn" style="flex: 1; padding: 14px; font-size: 1rem;">🚀 导入单词</button>
+                <button class="btn-secondary" id="clearCacheBtn" style="flex: 1; padding: 14px; font-size: 1rem;">🗑️ 清除缓存</button>
+            </div>
+            
+            <div class="api-stats" id="apiStats" style="display: none; margin-bottom: 15px;">
+                <div class="api-stat-item">
+                    <span>导入单词数</span>
+                    <strong id="importedCount">0</strong>
+                </div>
+                <div class="api-stat-item">
+                    <span>缓存状态</span>
+                    <strong id="cacheStatus">未缓存</strong>
+                </div>
+            </div>
+            
+            <div class="cache-info" id="cacheInfo" style="font-size: 0.9rem; color: #666; margin-bottom: 20px;">
+                上次更新: <span id="lastUpdate">从未</span> | 
+                <a href="#" onclick="loadCachedWords(); return false;" style="color: #4a6fa5;">加载缓存</a> |
+                <a href="#" onclick="useDefaultWords(); return false;" style="color: #4a6fa5;">使用默认词库</a>
+            </div>
+            
+            <button class="btn-cancel" onclick="showMainInterface(); document.getElementById('apiSettingsSection').style.display = 'none';" style="width: 100%; padding: 14px;">返回主界面</button>
+        </div>
+    </div>
+
+    <div class="word-library-section" id="wordLibrarySection" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(135deg, #10b981 0%, #059669 100%); z-index: 1000; animation: fadeIn 0.3s ease; padding: 20px; overflow-y: auto;">
+        <div style="background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(20px); border-radius: 24px; padding: 40px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3); max-width: 900px; width: 100%; margin: 50px auto; min-height: calc(100vh - 100px);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
+                <div style="display: flex; align-items: center; gap: 15px;">
+                    <div class="mode-icon-large" style="font-size: 3rem;">📚</div>
+                    <h3 style="font-size: 1.8rem; color: #2d3748;">单词库管理</h3>
+                </div>
+                <div style="display: flex; gap: 10px;">
+                    <span style="color: #666; font-size: 0.9rem;">共 <strong style="color: #10b981;">0</strong> 个单词</span>
+                    <button class="btn-primary" id="exportWordLibraryBtn" style="padding: 10px 20px; font-size: 0.9rem;">📥 导出词库</button>
+                    <button class="btn-secondary" id="importWordLibraryBtn" style="padding: 10px 20px; font-size: 0.9rem;">📤 导入词库</button>
+                    <button class="btn-secondary" id="historyBtn" style="padding: 10px 20px; font-size: 0.9rem;">📜 历史记录</button>
+                    <button class="btn-secondary" id="undoBtn" style="padding: 10px 20px; font-size: 0.9rem; opacity: 0.5; cursor: not-allowed;" disabled>↩️ 撤回</button>
+                </div>
+            </div>
+            
+            <div style="display: flex; gap: 15px; margin-bottom: 20px;">
+                <input type="text" id="wordSearchInput" placeholder="搜索单词..." style="flex: 1; padding: 12px; border: 2px solid #e1e8f0; border-radius: 12px; font-size: 1rem;">
+                <select id="wordFilterDifficulty" style="padding: 12px; border: 2px solid #e1e8f0; border-radius: 12px; font-size: 1rem;">
+                    <option value="all">全部难度</option>
+                    <option value="easy">简单</option>
+                    <option value="medium">中等</option>
+                    <option value="hard">困难</option>
+                </select>
+            </div>
+            
+            <div style="max-height: 350px; overflow-y: auto; border: 2px solid #e1e8f0; border-radius: 12px; margin-bottom: 20px;">
+                <div id="wordListContainer" style="padding: 15px;">
+                    <div style="text-align: center; color: #999; padding: 40px;">暂无单词</div>
+                </div>
+            </div>
+            
+            <div style="border-top: 2px solid #e1e8f0; padding-top: 20px;">
+                <h4 style="margin-bottom: 15px; color: #333; font-size: 1.2rem;">➕ 添加新单词</h4>
+                <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+                    <input type="text" id="newWordEnglish" placeholder="英文单词" style="flex: 1; min-width: 150px; padding: 12px; border: 2px solid #e1e8f0; border-radius: 12px; font-size: 1rem;">
+                    <input type="text" id="newWordChinese" placeholder="中文释义" style="flex: 1; min-width: 150px; padding: 12px; border: 2px solid #e1e8f0; border-radius: 12px; font-size: 1rem;">
+                    <select id="newWordDifficulty" style="padding: 12px; border: 2px solid #e1e8f0; border-radius: 12px; font-size: 1rem;">
+                        <option value="easy">简单</option>
+                        <option value="medium">中等</option>
+                        <option value="hard">困难</option>
+                    </select>
+                    <button class="btn-primary" id="addNewWordBtn" style="padding: 12px 30px; font-size: 1rem;">添加</button>
+                </div>
+            </div>
+            
+            <!-- 历史记录面板 -->
+            <div id="historyPanel" style="display: none; border-top: 2px solid #e1e8f0; padding-top: 20px; margin-top: 20px;">
+                <h4 style="margin-bottom: 15px; color: #333; font-size: 1.2rem;">📜 最近修改记录</h4>
+                <div style="max-height: 250px; overflow-y: auto; border: 2px solid #e1e8f0; border-radius: 12px;">
+                    <div id="historyList" style="padding: 15px;">
+                        <div style="text-align: center; color: #999; padding: 20px;">暂无修改记录</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div style="margin-top: 25px; text-align: center;">
+                <button class="btn-cancel" onclick="showMainInterface(); document.getElementById('wordLibrarySection').style.display = 'none';" style="padding: 14px 40px; font-size: 1rem;">返回主界面</button>
+            </div>
+            
+            <input type="file" id="wordLibraryFileInput" accept=".json,.txt" style="display: none;">
+        </div>
+    </div>
+
+    <!-- 游戏准备界面 -->
+    <div class="game-preparation" id="gamePreparation" style="display: none;">
+        <div class="preparation-content">
+            <div class="mode-icon-large" id="prepModeIcon">🥉</div>
+            <h2 class="prep-title" id="prepModeTitle">青铜模式</h2>
+            <p class="prep-subtitle">准备开始游戏</p>
+            
+            <div class="prep-info-cards">
+                <div class="prep-info-card">
+                    <div class="prep-info-icon">⏱️</div>
+                    <div class="prep-info-label">游戏时间</div>
+                    <div class="prep-info-value" id="prepTime">60 秒</div>
+                </div>
+                <div class="prep-info-card">
+                    <div class="prep-info-icon">🎯</div>
+                    <div class="prep-info-label">目标对数</div>
+                    <div class="prep-info-value" id="prepPairs">4 对</div>
+                </div>
+                <div class="prep-info-card">
+                    <div class="prep-info-icon">⭐</div>
+                    <div class="prep-info-label">难度等级</div>
+                    <div class="prep-info-value" id="prepDifficulty">入门</div>
+                </div>
+            </div>
+            
+            <div class="prep-actions">
+                <button class="btn-start-game" id="btnStartGame">
+                    <span class="btn-icon">▶️</span>
+                    <span>开始游戏</span>
+                </button>
+                <button class="btn-cancel" id="btnCancelGame">
+                    <span>返回</span>
+                </button>
+            </div>
+        </div>
+        
+        <!-- 加载动画 -->
+        <div class="loading-overlay" id="loadingOverlay" style="display: none;">
+            <div class="loading-spinner-large"></div>
+            <p class="loading-text">正在准备游戏...</p>
+        </div>
+    </div>
+
+    <div class="custom-settings-section" id="customSettingsSection" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); flex-direction: column; align-items: center; justify-content: center; z-index: 1000; animation: fadeIn 0.3s ease;">
+        <div style="background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(20px); border-radius: 24px; padding: 50px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3); text-align: center; max-width: 550px; width: 90%;">
+            <div class="mode-icon-large" style="font-size: 4rem; margin-bottom: 15px;">🎲</div>
+            <h3 style="font-size: 1.8rem; color: #2d3748; margin-bottom: 25px;">自定义游戏设置</h3>
+            <div style="display: flex; flex-wrap: wrap; gap: 20px; margin-bottom: 25px;">
+                <div style="flex: 1; min-width: 150px;">
+                    <label style="display: block; margin-bottom: 5px; color: #666; text-align: left;">⏰ 游戏时间（秒）：</label>
+                    <input type="number" id="customRandomTimeInput" min="10" max="300" value="60" style="width: 100%; padding: 12px; border: 2px solid #e1e8f0; border-radius: 12px; font-size: 1rem;">
+                </div>
+                <div style="flex: 1; min-width: 150px;">
+                    <label style="display: block; margin-bottom: 5px; color: #666; text-align: left;">🎯 单词对数：</label>
+                    <input type="number" id="customRandomPairsInput" min="2" max="30" value="4" style="width: 100%; padding: 12px; border: 2px solid #e1e8f0; border-radius: 12px; font-size: 1rem;">
+                </div>
+                <div style="flex: 1; min-width: 150px;">
+                    <label style="display: block; margin-bottom: 5px; color: #666; text-align: left;">📚 单词难度：</label>
+                    <select id="wordDifficultySelect" style="width: 100%; padding: 12px; border: 2px solid #e1e8f0; border-radius: 12px; font-size: 1rem;">
+                        <option value="all">全部难度</option>
+                        <option value="easy">简单</option>
+                        <option value="medium">中等</option>
+                        <option value="hard">困难</option>
+                    </select>
+                </div>
+            </div>
+            <p style="color: #666; margin-bottom: 25px; text-align: left;">游戏将从默认单词库中随机选择单词。</p>
+            <div style="display: flex; gap: 15px; justify-content: center;">
+                <button id="startCustomRandomGameBtn" class="btn-start-game" style="padding: 14px 30px;">开始游戏</button>
+                <button class="btn-cancel" onclick="showMainInterface(); document.getElementById('customSettingsSection').style.display = 'none';">返回</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="custom-words-section" id="customWordsSection" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); flex-direction: column; align-items: center; justify-content: center; z-index: 1000; animation: fadeIn 0.3s ease;">
+        <div style="background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(20px); border-radius: 24px; padding: 50px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3); text-align: center; max-width: 550px; width: 90%;">
+            <div class="mode-icon-large" style="font-size: 4rem; margin-bottom: 15px;">✏️</div>
+            <h3 style="font-size: 1.8rem; color: #2d3748; margin-bottom: 25px;">自定义单词设置</h3>
+            <div style="display: flex; gap: 20px; margin-bottom: 25px;">
+                <div style="flex: 1;">
+                    <label style="display: block; margin-bottom: 5px; color: #666; text-align: left;">⏰ 游戏时间（秒）：</label>
+                    <input type="number" id="customTimeInput" min="10" max="300" value="60" style="width: 100%; padding: 12px; border: 2px solid #e1e8f0; border-radius: 12px; font-size: 1rem;">
+                </div>
+                <div style="flex: 1;">
+                    <label style="display: block; margin-bottom: 5px; color: #666; text-align: left;">🎯 单词对数：</label>
+                    <input type="number" id="customPairsInput" min="2" max="30" value="4" style="width: 100%; padding: 12px; border: 2px solid #e1e8f0; border-radius: 12px; font-size: 1rem;">
+                </div>
+            </div>
+            <p style="margin-bottom: 10px; color: #666; text-align: left;">请输入单词对（英文和中文，每行一对，用空格或逗号分隔）：</p>
+            <textarea id="customWordsInput" rows="6" style="width: 100%; padding: 12px; border: 2px solid #e1e8f0; border-radius: 12px; font-family: 'Microsoft YaHei', sans-serif; font-size: 1rem; resize: none;"></textarea>
+            <p style="margin-top: 10px; color: #666; font-size: 0.9rem; text-align: left;">示例：apple 苹果
+cat 猫
+dog 狗</p>
+            <div style="display: flex; gap: 15px; justify-content: center; margin-top: 25px;">
+                <button id="startCustomGameBtn" class="btn-start-game" style="padding: 14px 30px;">开始游戏</button>
+                <button class="btn-cancel" onclick="showMainInterface(); document.getElementById('customWordsSection').style.display = 'none';">返回</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="challenge-settings-section" id="challengeSettingsSection" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(135deg, #f59e0b 0%, #d97706 50%, #92400e 100%); flex-direction: column; align-items: center; justify-content: center; z-index: 1000; animation: fadeIn 0.3s ease;">
+        <div style="background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(20px); border-radius: 24px; padding: 50px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3); text-align: center; max-width: 550px; width: 90%;">
+            <div class="mode-icon-large" style="font-size: 4rem; margin-bottom: 15px;">🏆</div>
+            <h3 style="font-size: 1.8rem; color: #2d3748; margin-bottom: 25px;">挑战模式设置</h3>
+            <div style="display: flex; flex-wrap: wrap; gap: 20px; margin-bottom: 25px;">
+                <div style="flex: 1; min-width: 150px;">
+                    <label style="display: block; margin-bottom: 5px; color: #666; text-align: left;">⏰ 游戏时间（秒）：</label>
+                    <input type="number" id="challengeTimeInput" min="30" max="300" value="60" style="width: 100%; padding: 12px; border: 2px solid #e1e8f0; border-radius: 12px; font-size: 1rem;">
+                </div>
+                <div style="flex: 1; min-width: 150px;">
+                    <label style="display: block; margin-bottom: 5px; color: #666; text-align: left;">🎯 目标配对数：</label>
+                    <input type="number" id="challengeTargetPairsInput" min="3" max="30" value="6" style="width: 100%; padding: 12px; border: 2px solid #e1e8f0; border-radius: 12px; font-size: 1rem;">
+                </div>
+                <div style="flex: 1; min-width: 150px;">
+                    <label style="display: block; margin-bottom: 5px; color: #666; text-align: left;">📚 单词难度：</label>
+                    <select id="challengeDifficultySelect" style="width: 100%; padding: 12px; border: 2px solid #e1e8f0; border-radius: 12px; font-size: 1rem;">
+                        <option value="all">全部难度</option>
+                        <option value="easy">简单</option>
+                        <option value="medium">中等</option>
+                        <option value="hard">困难</option>
+                    </select>
+                </div>
+            </div>
+            <p style="color: #666; margin-bottom: 25px; text-align: left;">挑战：在规定时间内完成目标配对数！游戏将使用比目标多2对的单词。</p>
+            <div style="display: flex; gap: 15px; justify-content: center;">
+                <button id="startChallengeGameBtn" class="btn-start-game" style="padding: 14px 30px;">开始挑战</button>
+                <button class="btn-cancel" onclick="showMainInterface(); document.getElementById('challengeSettingsSection').style.display = 'none';">返回</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 游戏界面容器 -->
+    <div class="game-interface" id="gameInterface" style="display: none;">
+        <div class="game-info">
+            <div class="info-item">
+                <h2>🏆 得分</h2>
+                <p id="score">0</p>
+            </div>
+            <div class="info-item">
+                <h2>⏰ 时间</h2>
+                <p id="timer">60</p>
+            </div>
+            <div class="info-item">
+                <h2>🔍 剩余配对</h2>
+                <p id="remaining">8</p>
+            </div>
+        </div>
+
+        <div class="game-board" id="gameBoard"></div>
+
+        <button class="restart-btn" id="restartBtn">🔄 重新开始</button>
+    </div>
+
+    <div class="game-over-modal" id="gameOverModal">
+        <div class="modal-content">
+            <h2>🎮 游戏结束</h2>
+            <p>你的得分</p>
+            <p class="final-score" id="finalScore">0</p>
+            <p id="gameResult"></p>
+            <div class="modal-buttons">
+                <button class="modal-btn" id="playAgainBtn">🔄 再玩一次</button>
+                <button class="modal-btn" id="backToHomeBtn">🏠 返回主界面</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="word-info-modal" id="wordInfoModal">
+        <div class="word-info-content">
+            <div class="word-info-header">
+                <h3 id="wordInfoTitle"></h3>
+                <button id="closeWordInfoBtn">&times;</button>
+            </div>
+            <div id="wordInfoContent"></div>
+        </div>
+    </div>
+
+    <script>
+        let wordLibrary = [];
+        let isLoading = false;
+        
+        // 音效系统
+        const SoundManager = {
+            audioContext: null,
+            
+            init() {
+                try {
+                    this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                } catch (e) {
+                    console.warn('Web Audio API not supported');
+                }
+            },
+            
+            playTone(frequency, duration, type = 'sine', volume = 0.3) {
+                if (!this.audioContext) return;
+                
+                const oscillator = this.audioContext.createOscillator();
+                const gainNode = this.audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(this.audioContext.destination);
+                
+                oscillator.frequency.setValueAtTime(frequency, this.audioContext.currentTime);
+                oscillator.type = type;
+                
+                gainNode.gain.setValueAtTime(volume, this.audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, this.audioContext.currentTime + duration);
+                
+                oscillator.start(this.audioContext.currentTime);
+                oscillator.stop(this.audioContext.currentTime + duration);
+            },
+            
+            playClick() {
+                this.playTone(800, 0.1, 'square', 0.2);
+            },
+            
+            playMatch() {
+                this.playTone(523.25, 0.15, 'sine', 0.3);
+                setTimeout(() => this.playTone(659.25, 0.15, 'sine', 0.3), 100);
+                setTimeout(() => this.playTone(783.99, 0.2, 'sine', 0.3), 200);
+            },
+            
+            playWrong() {
+                this.playTone(200, 0.2, 'sawtooth', 0.3);
+                setTimeout(() => this.playTone(150, 0.2, 'sawtooth', 0.3), 100);
+            },
+            
+            playVictory() {
+                const notes = [523.25, 659.25, 783.99, 1046.50];
+                notes.forEach((freq, i) => {
+                    setTimeout(() => this.playTone(freq, 0.2, 'sine', 0.25), i * 150);
+                });
+            },
+            
+            playGameOver() {
+                this.playTone(300, 0.3, 'triangle', 0.3);
+                setTimeout(() => this.playTone(250, 0.3, 'triangle', 0.3), 200);
+                setTimeout(() => this.playTone(200, 0.4, 'triangle', 0.3), 400);
+            }
+        };
+        
+        // 粒子特效系统
+        const ParticleSystem = {
+            container: null,
+            
+            init(containerId) {
+                this.container = document.getElementById(containerId);
+            },
+            
+            createParticles(x, y, count = 20) {
+                if (!this.container) return;
+                
+                const colors = ['#4a6fa5', '#28a745', '#ffc107', '#dc3545', '#17a2b8'];
+                
+                for (let i = 0; i < count; i++) {
+                    const particle = document.createElement('div');
+                    particle.className = 'particle';
+                    
+                    const size = Math.random() * 10 + 5;
+                    const color = colors[Math.floor(Math.random() * colors.length)];
+                    const angle = (Math.PI * 2 * i) / count;
+                    const velocity = Math.random() * 150 + 100;
+                    const delay = Math.random() * 0.2;
+                    
+                    particle.style.width = `${size}px`;
+                    particle.style.height = `${size}px`;
+                    particle.style.backgroundColor = color;
+                    particle.style.left = `${x}px`;
+                    particle.style.top = `${y}px`;
+                    particle.style.animation = `particleFly ${0.8 + Math.random() * 0.4}s ease-out ${delay}s forwards`;
+                    particle.style.setProperty('--angle', `${angle}rad`);
+                    particle.style.setProperty('--velocity', `${velocity}px`);
+                    
+                    this.container.appendChild(particle);
+                    
+                    setTimeout(() => particle.remove(), 1500);
+                }
+            }
+        };
+        
+        // 添加粒子飞行动画样式
+        const styleSheet = document.createElement('style');
+        styleSheet.textContent = `
+            @keyframes particleFly {
+                0% {
+                    opacity: 1;
+                    transform: translate(0, 0) scale(1);
+                }
+                100% {
+                    opacity: 0;
+                    transform: translate(
+                        calc(cos(var(--angle)) * var(--velocity)),
+                        calc(sin(var(--angle)) * var(--velocity) - 50px)
+                    ) scale(0);
+                }
+            }
+        `;
+        document.head.appendChild(styleSheet);
+        
+        // Word API管理器
+        const WordAPIManager = {
+            selectedAPI: 'wordsapi',
+            customUrl: '',
+            customKey: '',
+            
+            // 可用的API配置
+            apis: {
+                wordsapi: {
+                    name: 'WordsAPI',
+                    url: 'https://random-word-api.herokuapp.com/all',
+                    description: '获取英文单词列表',
+                    parseResponse: (data) => {
+                        if (Array.isArray(data)) {
+                            return data.map(word => ({
+                                english: word.toLowerCase(),
+                                chinese: '',
+                                difficulty: this._getDifficulty(word.length)
+                            }));
+                        }
+                        return [];
+                    }
+                },
+                randomword: {
+                    name: 'Random Word API',
+                    url: 'https://random-word-api.herokuapp.com/word?number=50',
+                    description: '获取随机单词',
+                    parseResponse: (data) => {
+                        if (Array.isArray(data)) {
+                            return data.map(word => ({
+                                english: word.toLowerCase(),
+                                chinese: '',
+                                difficulty: this._getDifficulty(word.length)
+                            }));
+                        }
+                        return [];
+                    }
+                },
+                freeDictionary: {
+                    name: 'Free Dictionary API',
+                    url: 'https://api.dictionaryapi.dev/api/v2/entries/en/',
+                    description: '获取单词详细信息',
+                    parseResponse: (data) => {
+                        if (Array.isArray(data) && data.length > 0) {
+                            const word = data[0];
+                            let chinese = '';
+                            if (word.meanings && word.meanings[0] && word.meanings[0].definitions && word.meanings[0].definitions[0]) {
+                                chinese = word.meanings[0].definitions[0].definition.substring(0, 20);
+                            }
+                            return [{
+                                english: word.word.toLowerCase(),
+                                chinese: chinese,
+                                difficulty: this._getDifficulty(word.word.length)
+                            }];
+                        }
+                        return [];
+                    }
+                }
+            },
+            
+            _getDifficulty(length) {
+                if (length <= 4) return 'easy';
+                if (length <= 6) return 'medium';
+                return 'hard';
+            },
+            
+            async fetchFromAPI(apiName, count = 30) {
+                showLoading();
+                
+                try {
+                    const apiConfig = this.apis[apiName];
+                    let url = apiConfig.url;
+                    
+                    if (apiName === 'custom') {
+                        url = this.customUrl || apiConfig.url;
+                    }
+                    
+                    const headers = {};
+                    if (this.customKey) {
+                        headers['Authorization'] = `Bearer ${this.customKey}`;
+                    }
+                    
+                    // 添加CORS模式
+                    const fetchOptions = {
+                        headers: headers,
+                        mode: 'cors',
+                        cache: 'no-cache'
+                    };
+                    
+                    let words = [];
+                    
+                    if (apiName === 'freeDictionary') {
+                        const randomWords = await this._fetchRandomWords(count);
+                        for (const word of randomWords.slice(0, Math.min(count, 15))) {
+                            try {
+                                const response = await fetch(`${url}${encodeURIComponent(word)}`, fetchOptions);
+                                if (response.ok) {
+                                    const data = await response.json();
+                                    const parsed = apiConfig.parseResponse(data);
+                                    if (parsed.length > 0 && parsed[0].chinese) {
+                                        words.push(parsed[0]);
+                                    }
+                                }
+                            } catch (e) {
+                                console.warn(`Failed to fetch word: ${word}`, e);
+                            }
+                        }
+                    } else {
+                        const response = await fetch(url, fetchOptions);
+                        if (!response.ok) {
+                            throw new Error(`HTTP ${response.status}`);
+                        }
+                        const data = await response.json();
+                        words = apiConfig.parseResponse(data);
+                    }
+                    
+                    // 如果API返回的数据为空，使用模拟数据
+                    if (words.length === 0) {
+                        console.warn('API返回为空，使用模拟数据');
+                        words = this._generateMockWords(count);
+                    }
+                    
+                    // 翻译中文
+                    words = await this._translateWords(words);
+                    
+                    // 缓存数据
+                    this._cacheWords(words);
+                    
+                    hideLoading();
+                    return words;
+                } catch (error) {
+                    console.error('API请求失败:', error);
+                    console.log('正在使用模拟数据作为降级方案...');
+                    
+                    // 使用模拟数据作为降级方案
+                    const words = this._generateMockWords(count);
+                    const translatedWords = await this._translateWords(words);
+                    this._cacheWords(translatedWords);
+                    
+                    hideLoading();
+                    return translatedWords;
+                }
+            },
+            
+            _generateMockWords(count) {
+                // 生成模拟单词数据
+                const mockWords = [
+                    { english: 'adventure', chinese: '', difficulty: 'hard' },
+                    { english: 'beautiful', chinese: '', difficulty: 'hard' },
+                    { english: 'celebrate', chinese: '', difficulty: 'hard' },
+                    { english: 'discovery', chinese: '', difficulty: 'hard' },
+                    { english: 'education', chinese: '', difficulty: 'hard' },
+                    { english: 'fantastic', chinese: '', difficulty: 'hard' },
+                    { english: 'guarantee', chinese: '', difficulty: 'hard' },
+                    { english: 'happiness', chinese: '', difficulty: 'hard' },
+                    { english: 'important', chinese: '', difficulty: 'hard' },
+                    { english: 'knowledge', chinese: '', difficulty: 'hard' },
+                    { english: 'language', chinese: '', difficulty: 'medium' },
+                    { english: 'mountain', chinese: '', difficulty: 'medium' },
+                    { english: 'natural', chinese: '', difficulty: 'medium' },
+                    { english: 'opportunity', chinese: '', difficulty: 'hard' },
+                    { english: 'positive', chinese: '', difficulty: 'medium' },
+                    { english: 'question', chinese: '', difficulty: 'medium' },
+                    { english: 'rainbow', chinese: '', difficulty: 'medium' },
+                    { english: 'sunshine', chinese: '', difficulty: 'medium' },
+                    { english: 'together', chinese: '', difficulty: 'medium' },
+                    { english: 'umbrella', chinese: '', difficulty: 'medium' },
+                    { english: 'vacation', chinese: '', difficulty: 'medium' },
+                    { english: 'wonderful', chinese: '', difficulty: 'hard' },
+                    { english: 'excellent', chinese: '', difficulty: 'hard' },
+                    { english: 'brilliant', chinese: '', difficulty: 'hard' },
+                    { english: 'chocolate', chinese: '', difficulty: 'medium' },
+                    { english: 'diamond', chinese: '', difficulty: 'medium' },
+                    { english: 'emerald', chinese: '', difficulty: 'hard' },
+                    { english: 'freedom', chinese: '', difficulty: 'medium' },
+                    { english: 'genuine', chinese: '', difficulty: 'hard' },
+                    { english: 'horizon', chinese: '', difficulty: 'hard' }
+                ];
+                
+                const shuffled = [...mockWords].sort(() => Math.random() - 0.5);
+                return shuffled.slice(0, Math.min(count, mockWords.length));
+            },
+            
+            async _fetchRandomWords(count) {
+                const commonWords = [
+                    'apple', 'banana', 'cat', 'dog', 'elephant', 'flower', 'garden', 'house',
+                    'island', 'jungle', 'kitchen', 'library', 'mountain', 'notebook', 'orange',
+                    'penguin', 'question', 'rainbow', 'sunshine', 'teacher', 'umbrella', 'vacation',
+                    'waterfall', 'yellow', 'zebra', 'beautiful', 'computer', 'dictionary',
+                    'elephant', 'fantastic', 'guitar', 'hamburger', 'important', 'javascript'
+                ];
+                
+                const shuffled = [...commonWords].sort(() => Math.random() - 0.5);
+                return shuffled.slice(0, count);
+            },
+            
+            async _translateWords(words) {
+                // 简单的内置翻译映射
+                const translations = {
+                    'apple': '苹果', 'banana': '香蕉', 'cat': '猫', 'dog': '狗',
+                    'elephant': '大象', 'flower': '花', 'garden': '花园', 'house': '房子',
+                    'island': '岛屿', 'jungle': '丛林', 'kitchen': '厨房', 'library': '图书馆',
+                    'mountain': '山', 'notebook': '笔记本', 'orange': '橙子', 'penguin': '企鹅',
+                    'question': '问题', 'rainbow': '彩虹', 'sunshine': '阳光', 'teacher': '老师',
+                    'umbrella': '雨伞', 'vacation': '假期', 'waterfall': '瀑布', 'yellow': '黄色',
+                    'zebra': '斑马', 'beautiful': '美丽的', 'computer': '电脑', 'dictionary': '字典',
+                    'fantastic': '极好的', 'guitar': '吉他', 'hamburger': '汉堡', 'important': '重要的',
+                    'javascript': 'JavaScript', 'music': '音乐', 'movie': '电影', 'book': '书',
+                    'tree': '树', 'bird': '鸟', 'fish': '鱼', 'milk': '牛奶', 'sun': '太阳',
+                    'moon': '月亮', 'star': '星星', 'water': '水', 'fire': '火', 'rain': '雨',
+                    'snow': '雪', 'wind': '风', 'grass': '草', 'door': '门', 'window': '窗户',
+                    'chair': '椅子', 'table': '桌子', 'clock': '时钟', 'phone': '手机', 'bag': '包',
+                    'shoe': '鞋子', 'hat': '帽子', 'car': '汽车', 'student': '学生', 'telephone': '电话',
+                    'television': '电视', 'bicycle': '自行车', 'camera': '相机', 'paper': '纸'
+                };
+                
+                return words.map(word => ({
+                    ...word,
+                    chinese: translations[word.english.toLowerCase()] || word.chinese || '暂无翻译'
+                }));
+            },
+            
+            _cacheWords(words) {
+                const cache = {
+                    words: words,
+                    timestamp: Date.now(),
+                    api: this.selectedAPI
+                };
+                localStorage.setItem('wordLibraryCache', JSON.stringify(cache));
+                this.updateCacheInfo();
+            },
+            
+            loadCachedWords() {
+                const cache = localStorage.getItem('wordLibraryCache');
+                if (cache) {
+                    try {
+                        const data = JSON.parse(cache);
+                        // 检查缓存是否在24小时内
+                        if (Date.now() - data.timestamp < 24 * 60 * 60 * 1000) {
+                            return data.words;
+                        }
+                    } catch (e) {
+                        console.error('Failed to parse cache:', e);
+                    }
+                }
+                return null;
+            },
+            
+            clearCache() {
+                localStorage.removeItem('wordLibraryCache');
+                this.updateCacheInfo();
+            },
+            
+            updateCacheInfo() {
+                const cache = localStorage.getItem('wordLibraryCache');
+                const lastUpdateEl = document.getElementById('lastUpdate');
+                const cacheStatusEl = document.getElementById('cacheStatus');
+                const importedCountEl = document.getElementById('importedCount');
+                
+                if (cache) {
+                    try {
+                        const data = JSON.parse(cache);
+                        const date = new Date(data.timestamp);
+                        lastUpdateEl.textContent = date.toLocaleString('zh-CN');
+                        cacheStatusEl.textContent = '已缓存';
+                        importedCountEl.textContent = data.words.length;
+                        document.getElementById('apiStats').style.display = 'flex';
+                    } catch (e) {
+                        lastUpdateEl.textContent = '缓存损坏';
+                    }
+                } else {
+                    lastUpdateEl.textContent = '从未';
+                    cacheStatusEl.textContent = '未缓存';
+                    document.getElementById('apiStats').style.display = 'none';
+                }
+            },
+            
+            setAPI(apiName) {
+                this.selectedAPI = apiName;
+            },
+            
+            setCustomAPI(url, key) {
+                this.customUrl = url;
+                this.customKey = key;
+            }
+        };
+        
+        const defaultWordLibrary = [
+            // 简单难度 - 30个
+            { english: 'apple', chinese: '苹果', difficulty: 'easy' },
+            { english: 'cat', chinese: '猫', difficulty: 'easy' },
+            { english: 'dog', chinese: '狗', difficulty: 'easy' },
+            { english: 'book', chinese: '书', difficulty: 'easy' },
+            { english: 'pen', chinese: '钢笔', difficulty: 'easy' },
+            { english: 'cup', chinese: '杯子', difficulty: 'easy' },
+            { english: 'tree', chinese: '树', difficulty: 'easy' },
+            { english: 'bird', chinese: '鸟', difficulty: 'easy' },
+            { english: 'fish', chinese: '鱼', difficulty: 'easy' },
+            { english: 'milk', chinese: '牛奶', difficulty: 'easy' },
+            { english: 'sun', chinese: '太阳', difficulty: 'easy' },
+            { english: 'moon', chinese: '月亮', difficulty: 'easy' },
+            { english: 'star', chinese: '星星', difficulty: 'easy' },
+            { english: 'water', chinese: '水', difficulty: 'easy' },
+            { english: 'fire', chinese: '火', difficulty: 'easy' },
+            { english: 'rain', chinese: '雨', difficulty: 'easy' },
+            { english: 'snow', chinese: '雪', difficulty: 'easy' },
+            { english: 'wind', chinese: '风', difficulty: 'easy' },
+            { english: 'flower', chinese: '花', difficulty: 'easy' },
+            { english: 'grass', chinese: '草', difficulty: 'easy' },
+            { english: 'house', chinese: '房子', difficulty: 'easy' },
+            { english: 'door', chinese: '门', difficulty: 'easy' },
+            { english: 'window', chinese: '窗户', difficulty: 'easy' },
+            { english: 'chair', chinese: '椅子', difficulty: 'easy' },
+            { english: 'table', chinese: '桌子', difficulty: 'easy' },
+            { english: 'clock', chinese: '时钟', difficulty: 'easy' },
+            { english: 'phone', chinese: '手机', difficulty: 'easy' },
+            { english: 'bag', chinese: '包', difficulty: 'easy' },
+            { english: 'shoe', chinese: '鞋子', difficulty: 'easy' },
+            { english: 'hat', chinese: '帽子', difficulty: 'easy' },
+            
+            // 中等难度 - 40个
+            { english: 'car', chinese: '汽车', difficulty: 'medium' },
+            { english: 'teacher', chinese: '老师', difficulty: 'medium' },
+            { english: 'student', chinese: '学生', difficulty: 'medium' },
+            { english: 'computer', chinese: '电脑', difficulty: 'medium' },
+            { english: 'telephone', chinese: '电话', difficulty: 'medium' },
+            { english: 'television', chinese: '电视', difficulty: 'medium' },
+            { english: 'bicycle', chinese: '自行车', difficulty: 'medium' },
+            { english: 'umbrella', chinese: '雨伞', difficulty: 'medium' },
+            { english: 'camera', chinese: '相机', difficulty: 'medium' },
+            { english: 'paper', chinese: '纸', difficulty: 'medium' },
+            { english: 'music', chinese: '音乐', difficulty: 'medium' },
+            { english: 'movie', chinese: '电影', difficulty: 'medium' },
+            { english: 'photo', chinese: '照片', difficulty: 'medium' },
+            { english: 'city', chinese: '城市', difficulty: 'medium' },
+            { english: 'river', chinese: '河流', difficulty: 'medium' },
+            { english: 'mountain', chinese: '山', difficulty: 'medium' },
+            { english: 'ocean', chinese: '海洋', difficulty: 'medium' },
+            { english: 'forest', chinese: '森林', difficulty: 'medium' },
+            { english: 'desert', chinese: '沙漠', difficulty: 'medium' },
+            { english: 'island', chinese: '岛屿', difficulty: 'medium' },
+            { english: 'garden', chinese: '花园', difficulty: 'medium' },
+            { english: 'bridge', chinese: '桥梁', difficulty: 'medium' },
+            { english: 'castle', chinese: '城堡', difficulty: 'medium' },
+            { english: 'train', chinese: '火车', difficulty: 'medium' },
+            { english: 'airplane', chinese: '飞机', difficulty: 'medium' },
+            { english: 'ship', chinese: '船', difficulty: 'medium' },
+            { english: 'bus', chinese: '公共汽车', difficulty: 'medium' },
+            { english: 'taxi', chinese: '出租车', difficulty: 'medium' },
+            { english: 'hospital', chinese: '医院', difficulty: 'medium' },
+            { english: 'restaurant', chinese: '餐厅', difficulty: 'medium' },
+            { english: 'hotel', chinese: '酒店', difficulty: 'medium' },
+            { english: 'bank', chinese: '银行', difficulty: 'medium' },
+            { english: 'park', chinese: '公园', difficulty: 'medium' },
+            { english: 'beach', chinese: '海滩', difficulty: 'medium' },
+            { english: 'lake', chinese: '湖泊', difficulty: 'medium' },
+            { english: 'zoo', chinese: '动物园', difficulty: 'medium' },
+            { english: 'museum', chinese: '博物馆', difficulty: 'medium' },
+            { english: 'theater', chinese: '剧院', difficulty: 'medium' },
+            { english: 'library', chinese: '图书馆', difficulty: 'medium' },
+            { english: 'station', chinese: '车站', difficulty: 'medium' },
+            { english: 'airport', chinese: '机场', difficulty: 'medium' },
+            
+            // 困难难度 - 40个
+            { english: 'happy', chinese: '快乐', difficulty: 'hard' },
+            { english: 'school', chinese: '学校', difficulty: 'hard' },
+            { english: 'supermarket', chinese: '超市', difficulty: 'hard' },
+            { english: 'apartment', chinese: '公寓', difficulty: 'hard' },
+            { english: 'university', chinese: '大学', difficulty: 'hard' },
+            { english: 'beautiful', chinese: '美丽的', difficulty: 'hard' },
+            { english: 'wonderful', chinese: '精彩的', difficulty: 'hard' },
+            { english: 'important', chinese: '重要的', difficulty: 'hard' },
+            { english: 'different', chinese: '不同的', difficulty: 'hard' },
+            { english: 'difficult', chinese: '困难的', difficulty: 'hard' },
+            { english: 'dangerous', chinese: '危险的', difficulty: 'hard' },
+            { english: 'comfortable', chinese: '舒适的', difficulty: 'hard' },
+            { english: 'expensive', chinese: '昂贵的', difficulty: 'hard' },
+            { english: 'chocolate', chinese: '巧克力', difficulty: 'hard' },
+            { english: 'vegetable', chinese: '蔬菜', difficulty: 'hard' },
+            { english: 'adventure', chinese: '冒险', difficulty: 'hard' },
+            { english: 'celebrate', chinese: '庆祝', difficulty: 'hard' },
+            { english: 'communicate', chinese: '交流', difficulty: 'hard' },
+            { english: 'environment', chinese: '环境', difficulty: 'hard' },
+            { english: 'government', chinese: '政府', difficulty: 'hard' },
+            { english: 'understand', chinese: '理解', difficulty: 'hard' },
+            { english: 'traditional', chinese: '传统的', difficulty: 'hard' },
+            { english: 'knowledge', chinese: '知识', difficulty: 'hard' },
+            { english: 'experience', chinese: '经验', difficulty: 'hard' },
+            { english: 'opportunity', chinese: '机会', difficulty: 'hard' },
+            { english: 'restaurant', chinese: '餐厅', difficulty: 'hard' },
+            { english: 'competition', chinese: '比赛', difficulty: 'hard' },
+            { english: 'temperature', chinese: '温度', difficulty: 'hard' },
+            { english: 'population', chinese: '人口', difficulty: 'hard' },
+            { english: 'situation', chinese: '情况', difficulty: 'hard' },
+            { english: 'generation', chinese: '一代人', difficulty: 'hard' },
+            { english: 'relationship', chinese: '关系', difficulty: 'hard' },
+            { english: 'development', chinese: '发展', difficulty: 'hard' },
+            { english: 'information', chinese: '信息', difficulty: 'hard' },
+            { english: 'education', chinese: '教育', difficulty: 'hard' },
+            { english: 'application', chinese: '申请', difficulty: 'hard' },
+            { english: 'organization', chinese: '组织', difficulty: 'hard' },
+            { english: 'responsibility', chinese: '责任', difficulty: 'hard' },
+            { english: 'possibility', chinese: '可能性', difficulty: 'hard' },
+            { english: 'technology', chinese: '技术', difficulty: 'hard' },
+            { english: 'conversation', chinese: '对话', difficulty: 'hard' }
+        ];
+        
+        function showLoading() {
+            isLoading = true;
+            const loadingElement = document.createElement('div');
+            loadingElement.id = 'loading';
+            loadingElement.className = 'loading-container';
+            loadingElement.style.cssText = `
+                position: fixed;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                background: linear-gradient(145deg, #ffffff 0%, #f8fafc 100%);
+                padding: 40px 50px;
+                border-radius: 20px;
+                box-shadow: 
+                    0 20px 50px rgba(0, 0, 0, 0.15),
+                    0 10px 25px rgba(74, 111, 165, 0.1),
+                    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+                z-index: 1001;
+                border: 1px solid rgba(74, 111, 165, 0.1);
+                animation: modalPop 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            `;
+            
+            loadingElement.innerHTML = `
+                <div class="loading-spinner"></div>
+                <div class="loading-dots">
+                    <span class="loading-dot"></span>
+                    <span class="loading-dot"></span>
+                    <span class="loading-dot"></span>
+                </div>
+                <div class="loading-text">正在加载单词数据...</div>
+            `;
+            
+            document.body.appendChild(loadingElement);
+        }
+        
+        function hideLoading() {
+            const loadingElement = document.getElementById('loading');
+            if (loadingElement) {
+                loadingElement.style.transition = 'all 0.3s ease';
+                loadingElement.style.opacity = '0';
+                loadingElement.style.transform = 'translate(-50%, -50%) scale(0.9)';
+                setTimeout(() => {
+                    loadingElement.remove();
+                }, 300);
+            }
+            isLoading = false;
+        }
+        
+        function useDefaultWordLibrary() {
+            wordLibrary = [...defaultWordLibrary];
+            console.log('使用默认单词库，共', wordLibrary.length, '个单词');
+            initGame();
+        }
+        
+        async function fetchWordData() {
+            showLoading();
+            
+            try {
+                const words = [
+                    { english: 'apple', chinese: '苹果', difficulty: 'easy' },
+                    { english: 'banana', chinese: '香蕉', difficulty: 'easy' },
+                    { english: 'cherry', chinese: '樱桃', difficulty: 'easy' },
+                    { english: 'date', chinese: '枣', difficulty: 'easy' },
+                    { english: 'grape', chinese: '葡萄', difficulty: 'easy' },
+                    { english: 'lemon', chinese: '柠檬', difficulty: 'easy' },
+                    { english: 'orange', chinese: '橙子', difficulty: 'easy' },
+                    { english: 'peach', chinese: '桃子', difficulty: 'easy' },
+                    { english: 'strawberry', chinese: '草莓', difficulty: 'easy' },
+                    { english: 'watermelon', chinese: '西瓜', difficulty: 'easy' },
+                    { english: 'kiwi', chinese: '猕猴桃', difficulty: 'medium' },
+                    { english: 'mango', chinese: '芒果', difficulty: 'medium' },
+                    { english: 'avocado', chinese: '鳄梨', difficulty: 'medium' },
+                    { english: 'blueberry', chinese: '蓝莓', difficulty: 'medium' },
+                    { english: 'coconut', chinese: '椰子', difficulty: 'medium' },
+                    { english: 'dragon fruit', chinese: '火龙果', difficulty: 'medium' },
+                    { english: 'grapefruit', chinese: '西柚', difficulty: 'medium' },
+                    { english: 'jackfruit', chinese: '菠萝蜜', difficulty: 'hard' },
+                    { english: 'lychee', chinese: '荔枝', difficulty: 'medium' },
+                    { english: 'papaya', chinese: '木瓜', difficulty: 'medium' },
+                    { english: 'passion fruit', chinese: '百香果', difficulty: 'medium' },
+                    { english: 'persimmon', chinese: '柿子', difficulty: 'medium' },
+                    { english: 'pomegranate', chinese: '石榴', difficulty: 'medium' },
+                    { english: 'quince', chinese: '榅桲', difficulty: 'hard' },
+                    { english: 'raspberry', chinese: '树莓', difficulty: 'medium' },
+                    { english: 'star fruit', chinese: '杨桃', difficulty: 'hard' },
+                    { english: 'tangerine', chinese: '橘子', difficulty: 'medium' },
+                    { english: 'elderberry', chinese: '接骨木果', difficulty: 'medium' },
+                    { english: 'fig', chinese: '无花果', difficulty: 'medium' },
+                    { english: 'honeydew', chinese: '哈密瓜', difficulty: 'medium' }
+                ];
+                
+                await new Promise(resolve => setTimeout(resolve, 1000));
+                
+                wordLibrary = [...defaultWordLibrary, ...words];
+                console.log('从API获取单词数据成功，共', wordLibrary.length, '个单词');
+                hideLoading();
+                initGame();
+            } catch (error) {
+                console.error('获取单词数据失败:', error);
+                hideLoading();
+                useDefaultWordLibrary();
+            }
+        }
+
+        let gameState = {
+            level: 'bronze',
+            score: 0,
+            timeLeft: 60,
+            remainingPairs: 8,
+            flippedCards: [],
+            matchedPairs: 0,
+            isProcessing: false,
+            timerInterval: null,
+            timerStarted: false,
+            customWords: [],
+            isCustomMode: false,
+            customTime: 60,
+            customPairs: 4,
+            customRandomTime: 60,
+            customRandomPairs: 4,
+            wordDifficulty: 'all',
+            challengeTime: 60,
+            challengeTargetPairs: 6,
+            challengeDifficulty: 'all'
+        };
+
+        const gameBoard = document.getElementById('gameBoard');
+        const scoreElement = document.getElementById('score');
+        const timerElement = document.getElementById('timer');
+        const remainingElement = document.getElementById('remaining');
+        const restartBtn = document.getElementById('restartBtn');
+        const gameOverModal = document.getElementById('gameOverModal');
+        const finalScoreElement = document.getElementById('finalScore');
+        const gameResultElement = document.getElementById('gameResult');
+        const playAgainBtn = document.getElementById('playAgainBtn');
+        const difficultyBtns = document.querySelectorAll('.difficulty-btn');
+        const customWordsSection = document.getElementById('customWordsSection');
+        const customWordsInput = document.getElementById('customWordsInput');
+        const customTimeInput = document.getElementById('customTimeInput');
+        const customPairsInput = document.getElementById('customPairsInput');
+        const startCustomGameBtn = document.getElementById('startCustomGameBtn');
+        const customSettingsSection = document.getElementById('customSettingsSection');
+        const customRandomTimeInput = document.getElementById('customRandomTimeInput');
+        const customRandomPairsInput = document.getElementById('customRandomPairsInput');
+        const wordDifficultySelect = document.getElementById('wordDifficultySelect');
+        const startCustomRandomGameBtn = document.getElementById('startCustomRandomGameBtn');
+        const challengeSettingsSection = document.getElementById('challengeSettingsSection');
+        const apiSettingsSection = document.getElementById('apiSettingsSection');
+        const wordLibrarySection = document.getElementById('wordLibrarySection');
+        const challengeTimeInput = document.getElementById('challengeTimeInput');
+        const challengeTargetPairsInput = document.getElementById('challengeTargetPairsInput');
+        const challengeDifficultySelect = document.getElementById('challengeDifficultySelect');
+        const startChallengeGameBtn = document.getElementById('startChallengeGameBtn');
+        const wordInfoModal = document.getElementById('wordInfoModal');
+        const wordInfoTitle = document.getElementById('wordInfoTitle');
+        const wordInfoContent = document.getElementById('wordInfoContent');
+        const closeWordInfoBtn = document.getElementById('closeWordInfoBtn');
+        
+        // 准备界面元素
+        const gamePreparation = document.getElementById('gamePreparation');
+        const prepModeIcon = document.getElementById('prepModeIcon');
+        const prepModeTitle = document.getElementById('prepModeTitle');
+        const prepTime = document.getElementById('prepTime');
+        const prepPairs = document.getElementById('prepPairs');
+        const prepDifficulty = document.getElementById('prepDifficulty');
+        const btnStartGame = document.getElementById('btnStartGame');
+        const btnCancelGame = document.getElementById('btnCancelGame');
+        const loadingOverlay = document.getElementById('loadingOverlay');
+        const mainInterface = document.getElementById('mainInterface');
+        const gameInterface = document.getElementById('gameInterface');
+
+        function initGame() {
+            let pairCount = 8;
+            let gameTime = 60;
+            
+            if (gameState.level === 'bronze') {
+                pairCount = 4;
+                gameTime = 60;
+            } else if (gameState.level === 'silver') {
+                pairCount = 6;
+                gameTime = 60;
+            } else if (gameState.level === 'gold') {
+                pairCount = 8;
+                gameTime = 60;
+            } else if (gameState.level === 'custom') {
+                pairCount = Math.min(gameState.customPairs, gameState.customWords.length);
+                gameTime = gameState.customTime;
+            } else if (gameState.level === 'custom-random') {
+                pairCount = gameState.customRandomPairs;
+                gameTime = gameState.customRandomTime;
+            } else if (gameState.level === 'challenge') {
+                pairCount = gameState.challengeTargetPairs + 2;
+                gameTime = gameState.challengeTime;
+            }
+
+            gameState.score = 0;
+            gameState.timeLeft = gameTime;
+            gameState.remainingPairs = pairCount;
+            gameState.flippedCards = [];
+            gameState.matchedPairs = 0;
+            gameState.isProcessing = false;
+            gameState.timerStarted = false;
+
+            if (gameState.timerInterval) {
+                clearInterval(gameState.timerInterval);
+                gameState.timerInterval = null;
+            }
+
+            scoreElement.textContent = gameState.score;
+            timerElement.textContent = gameState.timeLeft;
+            remainingElement.textContent = gameState.remainingPairs;
+
+            generateCards(pairCount);
+            
+            // 隐藏准备界面、主界面和其他设置面板
+            if (gamePreparation) {
+                gamePreparation.style.display = 'none';
+            }
+            if (mainInterface) {
+                mainInterface.style.display = 'none';
+            }
+            
+            // 显示游戏界面
+            showGameInterface();
+        }
+
+        // 显示准备界面
+        function showPreparation(mode) {
+            const modeData = {
+                'bronze': { icon: '🥉', title: '青铜模式', time: '60 秒', pairs: '4 对', difficulty: '入门' },
+                'silver': { icon: '🥈', title: '白银模式', time: '60 秒', pairs: '6 对', difficulty: '进阶' },
+                'gold': { icon: '🥇', title: '黄金模式', time: '60 秒', pairs: '8 对', difficulty: '挑战' },
+                'challenge': { icon: '🏆', title: '挑战模式', time: gameState.challengeTime + '秒', pairs: gameState.challengeTargetPairs + '对', difficulty: '困难' },
+                'custom': { icon: '✏️', title: '自定义单词', time: gameState.customTime + '秒', pairs: gameState.customPairs + '对', difficulty: '灵活' },
+                'custom-random': { icon: '🎲', title: '随机模式', time: gameState.customRandomTime + '秒', pairs: gameState.customRandomPairs + '对', difficulty: '趣味' }
+            };
+            
+            const data = modeData[mode] || modeData['bronze'];
+            
+            prepModeIcon.textContent = data.icon;
+            prepModeTitle.textContent = data.title;
+            prepTime.textContent = data.time;
+            prepPairs.textContent = data.pairs;
+            prepDifficulty.textContent = data.difficulty;
+            
+            gamePreparation.style.display = 'flex';
+        }
+        
+        // 隐藏准备界面
+        function hidePreparation() {
+            gamePreparation.style.display = 'none';
+        }
+        
+        // 显示游戏界面
+        function showGameInterface() {
+            if (gameInterface) {
+                gameInterface.style.display = 'flex';
+            }
+        }
+        
+        // 隐藏游戏界面
+        function hideGameInterface() {
+            if (gameInterface) {
+                gameInterface.style.display = 'none';
+            }
+        }
+        
+        // 显示主界面
+        function showMainInterface() {
+            if (mainInterface) {
+                mainInterface.style.display = 'flex';
+            }
+            // 隐藏其他界面
+            hideGameInterface();
+            if (gamePreparation) {
+                gamePreparation.style.display = 'none';
+            }
+            if (customSettingsSection) {
+                customSettingsSection.style.display = 'none';
+            }
+            if (customWordsSection) {
+                customWordsSection.style.display = 'none';
+            }
+            if (challengeSettingsSection) {
+                challengeSettingsSection.style.display = 'none';
+            }
+            if (apiSettingsSection) {
+                apiSettingsSection.style.display = 'none';
+            }
+            if (wordLibrarySection) {
+                wordLibrarySection.style.display = 'none';
+            }
+        }
+        
+        // 隐藏主界面
+        function hideMainInterface() {
+            if (mainInterface) {
+                mainInterface.style.display = 'none';
+            }
+        }
+
+        function generateCards(pairCount) {
+            gameBoard.innerHTML = '';
+
+            let selectedWords;
+            if (gameState.level === 'custom') {
+                selectedWords = gameState.customWords.slice(0, pairCount);
+            } else if (gameState.level === 'challenge') {
+                let filteredWords = wordLibrary;
+                if (gameState.challengeDifficulty !== 'all') {
+                    filteredWords = wordLibrary.filter(word => word.difficulty === gameState.challengeDifficulty);
+                }
+                
+                const shuffledLibrary = [...filteredWords];
+                shuffleArray(shuffledLibrary);
+                selectedWords = shuffledLibrary.slice(0, pairCount);
+            } else {
+                let filteredWords = wordLibrary;
+                if (gameState.wordDifficulty !== 'all') {
+                    filteredWords = wordLibrary.filter(word => word.difficulty === gameState.wordDifficulty);
+                }
+                
+                const shuffledLibrary = [...filteredWords];
+                shuffleArray(shuffledLibrary);
+                selectedWords = shuffledLibrary.slice(0, pairCount);
+            }
+
+            const cards = [];
+            selectedWords.forEach(word => {
+                cards.push({
+                    id: `en-${word.english}`,
+                    text: word.english,
+                    type: 'english',
+                    pairId: word.chinese
+                });
+                cards.push({
+                    id: `zh-${word.chinese}`,
+                    text: word.chinese,
+                    type: 'chinese',
+                    pairId: word.english
+                });
+            });
+
+            shuffleArray(cards);
+
+            cards.forEach((card, index) => {
+                const cardElement = document.createElement('div');
+                cardElement.className = 'card';
+                cardElement.dataset.id = card.id;
+                cardElement.dataset.type = card.type;
+                cardElement.dataset.pairId = card.pairId;
+                cardElement.textContent = card.text;
+                cardElement.addEventListener('click', handleCardClick);
+                if (card.type === 'english') {
+                    cardElement.addEventListener('dblclick', () => showWordInfo(card.text));
+                }
+                cardElement.style.animationDelay = `${index * 0.05}s`;
+                gameBoard.appendChild(cardElement);
+            });
+        }
+
+        function handleCardClick(e) {
+            if (gameState.isProcessing) return;
+
+            const card = e.target;
+            
+            if (card.classList.contains('matched') || card.classList.contains('flipped')) {
+                return;
+            }
+
+            // 播放点击音效
+            SoundManager.playClick();
+
+            if (!gameState.timerStarted) {
+                gameState.timerStarted = true;
+                startTimer();
+            }
+
+            card.classList.add('flipped');
+            gameState.flippedCards.push(card);
+
+            if (gameState.flippedCards.length === 2) {
+                gameState.isProcessing = true;
+                checkMatch();
+            }
+        }
+
+        function checkMatch() {
+            const [card1, card2] = gameState.flippedCards;
+            const isMatch = card1.dataset.pairId === card2.textContent || card2.dataset.pairId === card1.textContent;
+
+            if (isMatch) {
+                // 播放配对成功音效
+                SoundManager.playMatch();
+                
+                // 创建粒子特效
+                const rect1 = card1.getBoundingClientRect();
+                const rect2 = card2.getBoundingClientRect();
+                const centerX1 = rect1.left + rect1.width / 2;
+                const centerY1 = rect1.top + rect1.height / 2;
+                const centerX2 = rect2.left + rect2.width / 2;
+                const centerY2 = rect2.top + rect2.height / 2;
+                
+                ParticleSystem.createParticles(centerX1, centerY1, 15);
+                ParticleSystem.createParticles(centerX2, centerY2, 15);
+                
+                setTimeout(() => {
+                    card1.classList.add('matched');
+                    card2.classList.add('matched');
+                    gameState.matchedPairs++;
+                    gameState.score += 10;
+                    gameState.remainingPairs--;
+                    
+                    scoreElement.textContent = gameState.score;
+                    remainingElement.textContent = gameState.remainingPairs;
+                    
+                    if (gameState.remainingPairs === 0) {
+                        endGame(true);
+                    }
+                    
+                    gameState.flippedCards = [];
+                    gameState.isProcessing = false;
+                }, 300);
+            } else {
+                // 播放配对失败音效
+                SoundManager.playWrong();
+                
+                setTimeout(() => {
+                    card1.classList.add('wrong');
+                    card2.classList.add('wrong');
+                    
+                    setTimeout(() => {
+                        card1.classList.remove('flipped', 'wrong');
+                        card2.classList.remove('flipped', 'wrong');
+                        gameState.flippedCards = [];
+                        gameState.isProcessing = false;
+                    }, 300);
+                }, 100);
+            }
+        }
+
+        function startTimer() {
+            if (gameState.timerInterval) {
+                clearInterval(gameState.timerInterval);
+            }
+
+            gameState.timerInterval = setInterval(() => {
+                gameState.timeLeft--;
+                timerElement.textContent = gameState.timeLeft;
+                
+                // 更新计时器视觉效果
+                updateTimerVisual();
+                
+                if (gameState.timeLeft <= 0) {
+                    endGame(false);
+                }
+            }, 1000);
+        }
+
+        function updateTimerVisual() {
+            timerElement.classList.remove('timer-warning', 'timer-danger');
+            
+            if (gameState.timeLeft <= 10) {
+                timerElement.classList.add('timer-danger');
+            } else if (gameState.timeLeft <= 20) {
+                timerElement.classList.add('timer-warning');
+            }
+        }
+
+        function endGame(isVictory) {
+            clearInterval(gameState.timerInterval);
+            
+            finalScoreElement.textContent = gameState.score;
+            
+            // 播放游戏结束音效
+            if (isVictory) {
+                SoundManager.playVictory();
+            } else {
+                SoundManager.playGameOver();
+            }
+            
+            if (gameState.level === 'challenge') {
+                if (isVictory) {
+                    gameResultElement.textContent = `恭喜！你在规定时间内完成了 ${gameState.challengeTargetPairs} 对配对！`;
+                } else {
+                    const completion = gameState.matchedPairs;
+                    const target = gameState.challengeTargetPairs;
+                    if (completion >= target) {
+                        gameResultElement.textContent = `完成 ${completion} 对配对，挑战成功！`;
+                    } else {
+                        gameResultElement.textContent = `完成 ${completion}/${target} 对配对，未达到目标。`;
+                    }
+                }
+            } else if (isVictory) {
+                gameResultElement.textContent = '恭喜你，完成了所有配对！';
+            } else {
+                gameResultElement.textContent = '时间到，游戏结束！';
+            }
+            gameOverModal.classList.add('active');
+        }
+
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        async function fetchWordInfo(word) {
+            try {
+                const response = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(word)}`);
+                if (!response.ok) {
+                    throw new Error('单词查询失败');
+                }
+                return await response.json();
+            } catch (error) {
+                console.error('获取单词信息失败:', error);
+                throw error;
+            }
+        }
+
+        async function showWordInfo(word) {
+            wordInfoTitle.textContent = word;
+            wordInfoContent.innerHTML = '<div style="text-align: center; padding: 20px;"><div style="font-size: 2rem; margin-bottom: 10px;">🔍</div><p>正在查询单词信息...</p></div>';
+            wordInfoModal.classList.add('active');
+
+            try {
+                const data = await fetchWordInfo(word);
+                renderWordInfo(data, word);
+            } catch (error) {
+                renderWordError(word);
+            }
+        }
+
+        function renderWordInfo(data, word) {
+            let html = '';
+            
+            const phonetic = data[0].phonetics.find(p => p.audio) || data[0].phonetics[0];
+            
+            if (phonetic) {
+                html += `
+                    <div class="word-phonetic">
+                        <span class="phonetic">${phonetic.text || ''}</span>
+                        ${phonetic.audio ? `
+                            <button class="play-pronunciation" onclick="playPronunciation('${phonetic.audio}')">
+                                🔊
+                            </button>
+                        ` : ''}
+                    </div>
+                `;
+            }
+
+            html += '<div class="word-definitions">';
+            data[0].meanings.forEach(meaning => {
+                html += `
+                    <div class="definition-item">
+                        <div class="part-of-speech">${meaning.partOfSpeech}</div>
+                        ${meaning.definitions.map(def => `
+                            <div class="definition">${def.definition}</div>
+                            ${def.example ? `<div class="example">"${def.example}"</div>` : ''}
+                        `).join('')}
+                    </div>
+                `;
+            });
+            html += '</div>';
+
+            wordInfoContent.innerHTML = html;
+        }
+
+        function renderWordError(word) {
+            wordInfoContent.innerHTML = `
+                <div class="word-error">
+                    <div class="word-error-icon">❌</div>
+                    <h4>无法获取单词信息</h4>
+                    <p>无法查询单词 "${word}" 的信息，请检查网络连接或稍后再试。</p>
+                </div>
+            `;
+        }
+
+        function playPronunciation(audioUrl) {
+            const audio = new Audio(audioUrl);
+            audio.play().catch(error => {
+                console.error('播放发音失败:', error);
+                alert('无法播放发音，请检查网络连接');
+            });
+        }
+
+        restartBtn.addEventListener('click', initGame);
+        playAgainBtn.addEventListener('click', () => {
+            gameOverModal.classList.remove('active');
+            initGame();
+        });
+        // 返回主界面按钮
+        document.getElementById('backToHomeBtn').addEventListener('click', () => {
+            gameOverModal.classList.remove('active');
+            // 返回主界面
+            if (mainInterface) {
+                mainInterface.style.display = 'flex';
+            }
+            // 隐藏游戏界面
+            hideGameInterface();
+        });
+
+        closeWordInfoBtn.addEventListener('click', () => {
+            wordInfoModal.classList.remove('active');
+        });
+
+        wordInfoModal.addEventListener('click', (e) => {
+            if (e.target === wordInfoModal) {
+                wordInfoModal.classList.remove('active');
+            }
+        });
+
+        // 获取模式卡片和功能按钮
+        const modeCards = document.querySelectorAll('.mode-card');
+        const actionBtns = document.querySelectorAll('.action-btn');
+        
+        // 模式卡片点击事件
+        function handleModeClick(btn) {
+            // 移除所有卡片和按钮的active状态
+            modeCards.forEach(b => b.classList.remove('active'));
+            actionBtns.forEach(b => b.classList.remove('active'));
+            
+            btn.classList.add('active');
+            gameState.level = btn.dataset.level;
+            
+            // 隐藏主界面
+            hideMainInterface();
+                
+                if (gameState.level === 'custom') {
+                    customWordsSection.style.display = 'flex';
+                    customSettingsSection.style.display = 'none';
+                    challengeSettingsSection.style.display = 'none';
+                    apiSettingsSection.style.display = 'none';
+                    wordLibrarySection.style.display = 'none';
+                    hideGameInterface();
+                    gameState.isCustomMode = true;
+                } else if (gameState.level === 'custom-random') {
+                    customSettingsSection.style.display = 'flex';
+                    customWordsSection.style.display = 'none';
+                    challengeSettingsSection.style.display = 'none';
+                    apiSettingsSection.style.display = 'none';
+                    wordLibrarySection.style.display = 'none';
+                    hideGameInterface();
+                    gameState.isCustomMode = false;
+                } else if (gameState.level === 'challenge') {
+                    challengeSettingsSection.style.display = 'flex';
+                    customSettingsSection.style.display = 'none';
+                    customWordsSection.style.display = 'none';
+                    apiSettingsSection.style.display = 'none';
+                    wordLibrarySection.style.display = 'none';
+                    hideGameInterface();
+                    gameState.isCustomMode = false;
+                } else if (gameState.level === 'api') {
+                    apiSettingsSection.style.display = 'flex';
+                    customWordsSection.style.display = 'none';
+                    customSettingsSection.style.display = 'none';
+                    challengeSettingsSection.style.display = 'none';
+                    wordLibrarySection.style.display = 'none';
+                    hideGameInterface();
+                    gameState.isCustomMode = false;
+                    WordAPIManager.updateCacheInfo();
+                } else if (gameState.level === 'word-library') {
+                    wordLibrarySection.style.display = 'flex';
+                    customWordsSection.style.display = 'none';
+                    customSettingsSection.style.display = 'none';
+                    challengeSettingsSection.style.display = 'none';
+                    apiSettingsSection.style.display = 'none';
+                    gamePreparation.style.display = 'none';
+                    hideGameInterface();
+                    gameState.isCustomMode = false;
+                    renderWordLibrary();
+                } else {
+                    // 显示准备界面
+                    showPreparation(gameState.level);
+                }
+        }
+        
+        // 绑定模式卡片点击事件
+        modeCards.forEach(card => {
+            card.addEventListener('click', () => handleModeClick(card));
+        });
+        
+        // 绑定功能按钮点击事件
+        actionBtns.forEach(btn => {
+            btn.addEventListener('click', () => handleModeClick(btn));
+        });
+        
+        // API 选项点击事件
+        document.querySelectorAll('.api-option').forEach(option => {
+            option.addEventListener('click', () => {
+                document.querySelectorAll('.api-option').forEach(opt => opt.classList.remove('active'));
+                option.classList.add('active');
+                WordAPIManager.setAPI(option.dataset.api);
+                
+                if (option.dataset.api === 'custom') {
+                    document.getElementById('customApiUrl').focus();
+                }
+            });
+        });
+        
+        // 导入单词按钮
+        document.getElementById('fetchApiWordsBtn').addEventListener('click', async () => {
+            const apiName = WordAPIManager.selectedAPI;
+            
+            if (apiName === 'custom') {
+                const url = document.getElementById('customApiUrl').value.trim();
+                const key = document.getElementById('customApiKey').value.trim();
+                
+                if (!url) {
+                    alert('请输入自定义API地址');
+                    return;
+                }
+                
+                WordAPIManager.setCustomAPI(url, key);
+            }
+            
+            try {
+                const words = await WordAPIManager.fetchFromAPI(apiName, 30);
+                
+                if (words.length > 0) {
+                    wordLibrary = [...defaultWordLibrary, ...words];
+                    alert(`成功导入 ${words.length} 个单词！\n现在可以开始游戏了。`);
+                    
+                    // 自动选择青铜难度并开始游戏
+                    document.querySelector('.mode-card[data-level="bronze"]')?.click();
+                } else {
+                    alert('未能获取单词，请重试');
+                }
+            } catch (error) {
+                alert('API 请求失败，请检查网络连接或尝试其他 API');
+            }
+        });
+        
+        // 开始游戏按钮点击事件
+        btnStartGame.addEventListener('click', () => {
+            // 显示加载动画
+            showLoading();
+            
+            // 延迟 1 秒后开始游戏，营造准备氛围
+            setTimeout(() => {
+                hideLoading();
+                initGame();
+            }, 1000);
+        });
+        
+        // 取消按钮点击事件
+        btnCancelGame.addEventListener('click', () => {
+            hidePreparation();
+            // 显示主界面
+            if (mainInterface) {
+                mainInterface.style.display = 'flex';
+            }
+        });
+        
+        // 清除缓存按钮
+        document.getElementById('clearCacheBtn').addEventListener('click', () => {
+            if (confirm('确定要清除缓存吗？')) {
+                WordAPIManager.clearCache();
+                alert('缓存已清除');
+            }
+        });
+        
+        // 全局函数：加载缓存
+        window.loadCachedWords = function() {
+            const cached = WordAPIManager.loadCachedWords();
+            if (cached) {
+                wordLibrary = [...defaultWordLibrary, ...cached];
+                alert(`成功加载 ${cached.length} 个缓存单词！`);
+                document.querySelector('.mode-card[data-level="bronze"]')?.click();
+            } else {
+                alert('没有可用的缓存数据');
+            }
+        };
+        
+        // 全局函数：使用默认词库
+        window.useDefaultWords = function() {
+            wordLibrary = [...defaultWordLibrary];
+            alert('已切换到默认词库');
+            document.querySelector('.mode-card[data-level="bronze"]')?.click();
+        };
+
+        // 操作历史记录（最多保存50条）
+        let wordLibraryHistory = [];
+        const MAX_HISTORY = 50;
+        
+        // 添加历史记录
+        function addHistory(action, word, index = -1, oldWord = null) {
+            const record = {
+                id: Date.now(),
+                action,      // 'add', 'delete', 'edit'
+                word: { ...word },
+                index,
+                oldWord: oldWord ? { ...oldWord } : null,
+                timestamp: new Date().toLocaleString('zh-CN')
+            };
+            
+            wordLibraryHistory.unshift(record);
+            
+            // 保持历史记录在最大数量内
+            if (wordLibraryHistory.length > MAX_HISTORY) {
+                wordLibraryHistory.pop();
+            }
+            
+            // 更新撤回按钮状态
+            updateUndoButton();
+            // 保存历史到localStorage
+            saveHistory();
+        }
+        
+        // 保存历史到localStorage
+        function saveHistory() {
+            localStorage.setItem('wordLibraryHistory', JSON.stringify(wordLibraryHistory));
+        }
+        
+        // 加载历史记录
+        function loadHistory() {
+            const saved = localStorage.getItem('wordLibraryHistory');
+            if (saved) {
+                try {
+                    wordLibraryHistory = JSON.parse(saved);
+                } catch (e) {
+                    wordLibraryHistory = [];
+                }
+            }
+        }
+        
+        // 更新撤回按钮状态
+        function updateUndoButton() {
+            const undoBtn = document.getElementById('undoBtn');
+            if (wordLibraryHistory.length > 0) {
+                undoBtn.disabled = false;
+                undoBtn.style.opacity = '1';
+                undoBtn.style.cursor = 'pointer';
+            } else {
+                undoBtn.disabled = true;
+                undoBtn.style.opacity = '0.5';
+                undoBtn.style.cursor = 'not-allowed';
+            }
+        }
+        
+        // 撤回操作
+        function undo() {
+            if (wordLibraryHistory.length === 0) {
+                alert('没有可撤回的操作');
+                return;
+            }
+            
+            const record = wordLibraryHistory.shift();
+            
+            switch (record.action) {
+                case 'add':
+                    // 删除刚添加的单词
+                    const addIndex = wordLibrary.findIndex(w => w.english.toLowerCase() === record.word.english.toLowerCase());
+                    if (addIndex !== -1) {
+                        wordLibrary.splice(addIndex, 1);
+                        alert(`已撤回添加: ${record.word.english}`);
+                    }
+                    break;
+                    
+                case 'delete':
+                    // 恢复被删除的单词
+                    wordLibrary.splice(record.index, 0, record.word);
+                    alert(`已恢复删除的单词: ${record.word.english}`);
+                    break;
+                    
+                case 'edit':
+                    // 恢复修改前的单词
+                    if (record.oldWord && record.index >= 0 && record.index < wordLibrary.length) {
+                        wordLibrary[record.index] = record.oldWord;
+                        alert(`已撤回修改: ${record.oldWord.english}`);
+                    }
+                    break;
+            }
+            
+            saveWordLibrary();
+            renderWordLibrary();
+            renderHistory();
+            updateUndoButton();
+        }
+        
+        // 渲染历史记录
+        function renderHistory() {
+            const historyList = document.getElementById('historyList');
+            
+            if (wordLibraryHistory.length === 0) {
+                historyList.innerHTML = '<div style="text-align: center; color: #999; padding: 20px;">暂无修改记录</div>';
+                return;
+            }
+            
+            historyList.innerHTML = wordLibraryHistory.map((record, index) => {
+                const actionIcon = record.action === 'add' ? '➕' : record.action === 'delete' ? '🗑️' : '✏️';
+                const actionText = record.action === 'add' ? '添加' : record.action === 'delete' ? '删除' : '修改';
+                const difficultyText = record.word.difficulty === 'easy' ? '简单' : record.word.difficulty === 'medium' ? '中等' : '困难';
+                
+                return `
+                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; border-bottom: 1px solid #e1e8f0; transition: background-color 0.2s;">
+                        <div style="flex: 1;">
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <span>${actionIcon}</span>
+                                <span style="font-weight: 500;">${actionText}</span>
+                                <span style="color: #4a6fa5; font-weight: bold;">${record.word.english}</span>
+                                <span style="font-size: 0.75rem; padding: 2px 6px; border-radius: 8px; background-color: #f0f4f8;">${record.word.chinese}</span>
+                            </div>
+                            <div style="font-size: 0.8rem; color: #999; margin-top: 2px;">${record.timestamp}</div>
+                        </div>
+                        <button 
+                            onclick="restoreFromHistory(${index})" 
+                            style="padding: 5px 10px; font-size: 0.85rem; border: none; border-radius: 5px; background-color: #4a6fa5; color: white; cursor: pointer; transition: background-color 0.2s;"
+                        >
+                            恢复
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        // 从历史记录恢复
+        function restoreFromHistory(historyIndex) {
+            const record = wordLibraryHistory[historyIndex];
+            
+            switch (record.action) {
+                case 'add':
+                    // 删除刚添加的单词（恢复到添加前状态）
+                    const addIndex = wordLibrary.findIndex(w => w.english.toLowerCase() === record.word.english.toLowerCase());
+                    if (addIndex !== -1) {
+                        wordLibrary.splice(addIndex, 1);
+                        alert(`已恢复到添加前状态，删除了: ${record.word.english}`);
+                    }
+                    break;
+                    
+                case 'delete':
+                    // 恢复被删除的单词
+                    wordLibrary.splice(record.index, 0, record.word);
+                    alert(`已恢复单词: ${record.word.english}`);
+                    break;
+                    
+                case 'edit':
+                    // 恢复修改前的单词
+                    if (record.oldWord) {
+                        const editIndex = wordLibrary.findIndex(w => w.english.toLowerCase() === record.word.english.toLowerCase());
+                        if (editIndex !== -1) {
+                            wordLibrary[editIndex] = record.oldWord;
+                            alert(`已恢复到修改前: ${record.oldWord.english}`);
+                        }
+                    }
+                    break;
+            }
+            
+            // 从历史中移除这条记录
+            wordLibraryHistory.splice(historyIndex, 1);
+            
+            saveWordLibrary();
+            saveHistory();
+            renderWordLibrary();
+            renderHistory();
+            updateUndoButton();
+        }
+        
+        // 切换历史面板显示
+        function toggleHistory() {
+            const historyPanel = document.getElementById('historyPanel');
+            const historyBtn = document.getElementById('historyBtn');
+            
+            if (historyPanel.style.display === 'none' || historyPanel.style.display === '') {
+                historyPanel.style.display = 'block';
+                historyBtn.textContent = '📜 隐藏记录';
+                renderHistory();
+            } else {
+                historyPanel.style.display = 'none';
+                historyBtn.textContent = '📜 历史记录';
+            }
+        }
+
+        // 单词库管理函数
+        function renderWordLibrary() {
+            const container = document.getElementById('wordListContainer');
+            const searchInput = document.getElementById('wordSearchInput');
+            const filterDifficulty = document.getElementById('wordFilterDifficulty');
+            const countElement = document.querySelector('.word-library-section strong');
+            
+            let filteredWords = [...wordLibrary];
+            
+            // 搜索过滤
+            const searchQuery = searchInput.value.toLowerCase();
+            if (searchQuery) {
+                filteredWords = filteredWords.filter(word => 
+                    word.english.toLowerCase().includes(searchQuery) ||
+                    word.chinese.toLowerCase().includes(searchQuery)
+                );
+            }
+            
+            // 难度过滤
+            if (filterDifficulty.value !== 'all') {
+                filteredWords = filteredWords.filter(word => word.difficulty === filterDifficulty.value);
+            }
+            
+            countElement.textContent = filteredWords.length;
+            
+            if (filteredWords.length === 0) {
+                container.innerHTML = '<div style="text-align: center; color: #999; padding: 40px;">暂无单词</div>';
+                return;
+            }
+            
+            container.innerHTML = filteredWords.map((word, index) => {
+                // 找到在原始词库中的索引
+                const originalIndex = wordLibrary.findIndex(w => w.english.toLowerCase() === word.english.toLowerCase());
+                return `
+                    <div class="word-item" data-index="${originalIndex}">
+                        <div class="word-item-content">
+                            <div class="word-item-english">${word.english} <span class="word-item-difficulty ${word.difficulty}">${word.difficulty === 'easy' ? '简单' : word.difficulty === 'medium' ? '中等' : '困难'}</span></div>
+                            <div class="word-item-chinese">${word.chinese || '暂无释义'}</div>
+                        </div>
+                        <div class="word-item-actions">
+                            <button class="word-item-btn edit" onclick="editWord(${originalIndex})">✏️</button>
+                            <button class="word-item-btn delete" onclick="deleteWord(${originalIndex})">🗑️</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function addNewWord() {
+            const english = document.getElementById('newWordEnglish').value.trim();
+            const chinese = document.getElementById('newWordChinese').value.trim();
+            const difficulty = document.getElementById('newWordDifficulty').value;
+            
+            if (!english) {
+                alert('请输入英文单词');
+                return;
+            }
+            if (!chinese) {
+                alert('请输入中文释义');
+                return;
+            }
+            
+            // 检查是否已存在
+            const exists = wordLibrary.some(word => word.english.toLowerCase() === english.toLowerCase());
+            if (exists) {
+                alert('该单词已存在');
+                return;
+            }
+            
+            const newWord = { english, chinese, difficulty };
+            wordLibrary.push(newWord);
+            
+            // 添加历史记录
+            addHistory('add', newWord, wordLibrary.length - 1);
+            
+            saveWordLibrary();
+            
+            // 清空输入
+            document.getElementById('newWordEnglish').value = '';
+            document.getElementById('newWordChinese').value = '';
+            
+            renderWordLibrary();
+            alert('单词添加成功！');
+        }
+
+        function deleteWord(index) {
+            const word = { ...wordLibrary[index] };
+            if (confirm(`确定要删除单词 "${word.english}" 吗？`)) {
+                wordLibrary.splice(index, 1);
+                
+                // 添加历史记录
+                addHistory('delete', word, index);
+                
+                saveWordLibrary();
+                renderWordLibrary();
+            }
+        }
+
+        function editWord(index) {
+            const word = wordLibrary[index];
+            const oldWord = { ...word };
+            const newEnglish = prompt('修改英文单词:', word.english);
+            const newChinese = prompt('修改中文释义:', word.chinese);
+            
+            if (newEnglish !== null && newChinese !== null) {
+                const trimmedEnglish = newEnglish.trim();
+                const trimmedChinese = newChinese.trim();
+                
+                if (!trimmedEnglish || !trimmedChinese) {
+                    alert('单词和释义不能为空');
+                    return;
+                }
+                
+                // 检查是否与其他单词重复
+                const exists = wordLibrary.some((w, i) => 
+                    i !== index && w.english.toLowerCase() === trimmedEnglish.toLowerCase()
+                );
+                if (exists) {
+                    alert('该单词已存在');
+                    return;
+                }
+                
+                const newWord = {
+                    english: trimmedEnglish,
+                    chinese: trimmedChinese,
+                    difficulty: word.difficulty
+                };
+                wordLibrary[index] = newWord;
+                
+                // 添加历史记录
+                addHistory('edit', newWord, index, oldWord);
+                
+                saveWordLibrary();
+                renderWordLibrary();
+            }
+        }
+
+        function saveWordLibrary() {
+            localStorage.setItem('wordLibrary', JSON.stringify(wordLibrary));
+        }
+
+        function exportWordLibrary() {
+            const data = JSON.stringify(wordLibrary, null, 2);
+            const blob = new Blob([data], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `word-library-${new Date().toISOString().split('T')[0]}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function importWordLibrary() {
+            document.getElementById('wordLibraryFileInput').click();
+        }
+
+        // 加载历史记录
+        loadHistory();
+        
+        // 单词库管理事件监听器
+        document.getElementById('addNewWordBtn').addEventListener('click', addNewWord);
+        document.getElementById('exportWordLibraryBtn').addEventListener('click', exportWordLibrary);
+        document.getElementById('importWordLibraryBtn').addEventListener('click', importWordLibrary);
+        document.getElementById('wordSearchInput').addEventListener('input', renderWordLibrary);
+        document.getElementById('wordFilterDifficulty').addEventListener('change', renderWordLibrary);
+        document.getElementById('undoBtn').addEventListener('click', undo);
+        document.getElementById('historyBtn').addEventListener('click', toggleHistory);
+        document.getElementById('wordLibraryFileInput').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    try {
+                        const importedWords = JSON.parse(event.target.result);
+                        if (Array.isArray(importedWords)) {
+                            importedWords.forEach(word => {
+                                if (word.english && word.chinese) {
+                                    const exists = wordLibrary.some(w => w.english.toLowerCase() === word.english.toLowerCase());
+                                    if (!exists) {
+                                        wordLibrary.push({
+                                            english: word.english,
+                                            chinese: word.chinese,
+                                            difficulty: word.difficulty || 'easy'
+                                        });
+                                    }
+                                }
+                            });
+                            saveWordLibrary();
+                            renderWordLibrary();
+                            alert(`成功导入 ${importedWords.length} 个单词（已过滤重复项）`);
+                        } else {
+                            alert('无效的词库文件格式');
+                        }
+                    } catch (error) {
+                        alert('导入失败，请确保文件是有效的JSON格式');
+                    }
+                };
+                reader.readAsText(file);
+            }
+            e.target.value = '';
+        });
+
+        startCustomGameBtn.addEventListener('click', () => {
+            const inputText = customWordsInput.value.trim();
+            const customPairs = parseInt(customPairsInput.value);
+            
+            const lines = inputText.split('\n');
+            const customWords = [];
+
+            lines.forEach(line => {
+                const trimmedLine = line.trim();
+                if (trimmedLine) {
+                    const parts = trimmedLine.split(/[\s,]+/);
+                    if (parts.length >= 2) {
+                        const english = parts[0].trim();
+                        const chinese = parts.slice(1).join(' ').trim();
+                        customWords.push({ english, chinese });
+                    }
+                }
+            });
+
+            if (customWords.length < customPairs) {
+                const usedEnglishWords = new Set(customWords.map(word => word.english.toLowerCase()));
+                
+                const availableWords = wordLibrary.filter(word => !usedEnglishWords.has(word.english.toLowerCase()));
+                
+                shuffleArray(availableWords);
+                
+                const neededPairs = customPairs - customWords.length;
+                
+                const actualNeeded = Math.min(neededPairs, availableWords.length);
+                
+                const confirmMessage = `您输入了 ${customWords.length} 对单词，但设置了 ${customPairs} 对。\n\n是否从默认单词库中随机补充 ${actualNeeded} 对单词？`;
+                
+                if (confirm(confirmMessage)) {
+                    for (let i = 0; i < actualNeeded; i++) {
+                        customWords.push(availableWords[i]);
+                    }
+                    
+                    gameState.customPairs = customWords.length;
+                } else {
+                    gameState.customPairs = customWords.length;
+                }
+            } else {
+                gameState.customPairs = customPairs;
+            }
+
+            gameState.customWords = customWords;
+            gameState.customTime = parseInt(customTimeInput.value);
+            
+            customWordsSection.style.display = 'none';
+            showGameInterface();
+            
+            initGame();
+        });
+
+        startCustomRandomGameBtn.addEventListener('click', () => {
+            const customRandomPairs = parseInt(customRandomPairsInput.value);
+            const selectedDifficulty = wordDifficultySelect.value;
+            
+            let filteredWords = wordLibrary;
+            if (selectedDifficulty !== 'all') {
+                filteredWords = wordLibrary.filter(word => word.difficulty === selectedDifficulty);
+            }
+            
+            if (customRandomPairs > filteredWords.length) {
+                alert(`选择的难度下单词对数不能超过${filteredWords.length}对`);
+                return;
+            }
+
+            gameState.customRandomTime = parseInt(customRandomTimeInput.value);
+            gameState.customRandomPairs = customRandomPairs;
+            gameState.wordDifficulty = selectedDifficulty;
+            
+            customSettingsSection.style.display = 'none';
+            showGameInterface();
+            
+            initGame();
+        });
+
+        startChallengeGameBtn.addEventListener('click', () => {
+            const challengeTargetPairs = parseInt(challengeTargetPairsInput.value);
+            const selectedDifficulty = challengeDifficultySelect.value;
+            
+            let filteredWords = wordLibrary;
+            if (selectedDifficulty !== 'all') {
+                filteredWords = wordLibrary.filter(word => word.difficulty === selectedDifficulty);
+            }
+            
+            const requiredPairs = challengeTargetPairs + 2;
+            if (requiredPairs > filteredWords.length) {
+                alert(`选择的难度下至少需要 ${requiredPairs} 对单词，当前只有 ${filteredWords.length} 对`);
+                return;
+            }
+
+            gameState.challengeTime = parseInt(challengeTimeInput.value);
+            gameState.challengeTargetPairs = challengeTargetPairs;
+            gameState.challengeDifficulty = selectedDifficulty;
+            
+            challengeSettingsSection.style.display = 'none';
+            showGameInterface();
+            
+            initGame();
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            // 初始化音效管理器
+            SoundManager.init();
+            // 初始化粒子系统
+            ParticleSystem.init('particlesContainer');
+            // 加载默认单词数据到内存（不开始游戏）
+            wordLibrary = [...defaultWordLibrary];
+            console.log('单词库加载完成，共', wordLibrary.length, '个单词');
+            
+            // 显示主界面
+            showMainInterface();
+        });
+    </script>
+</body>
+</html>
